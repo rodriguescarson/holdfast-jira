@@ -1,0 +1,16 @@
+node_modules/
+holdfast/
+*.log
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tooling (Claude Code skills and MCP config), not part of the app
+.claude/
+.mcp.json

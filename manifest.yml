@@ -1,0 +1,201 @@
+modules:
+  jira:issuePanel:
+    - key: holdfast-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Effectiveness check
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:projectPage:
+    - key: holdfast-project
+      resource: project
+      resolver:
+        function: resolver
+      render: native
+      title: Effectiveness checks
+  jira:workflowValidator:
+    - key: holdfast-gate
+      name: Holdfast effectiveness gate
+      description: >-
+        Blocks this transition until the work item's sealed effectiveness check reads EFFECTIVE, or a project
+        admin has recorded an override. The check is read from Holdfast's own record, not from an editable field.
+      function: gate
+      projectTypes: ['company-managed', 'team-managed']
+  jira:customField:
+    - key: occurred-on
+      name: Occurred on
+      description: The date the nonconformance happened (not the date it was reported). Holdfast counts events by this date.
+      type: date
+  scheduledTrigger:
+    - key: holdfast-daily
+      function: daily
+      interval: day
+  action:
+    - key: get-effectiveness-check
+      name: Get effectiveness check
+      function: act-get-check
+      actionVerb: GET
+      description: >-
+        Returns the sealed effectiveness check of a CAPA work item: the bar written before the fix (metric JQL, baseline,
+        watch window, rule), live progress (day, recurrences so far, whether it can still pass), the verdict computed by
+        code when the window ended, overrides, amendments, whether the record chain verifies, and whether the closure
+        gate is open. Use it whenever the user asks if a fix or CAPA worked, is effective, or can be closed.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The CAPA work item key, for example QA-12. Leave empty to use the work item the user is viewing.
+    - key: list-effectiveness-checks
+      name: List effectiveness checks
+      function: act-list-checks
+      actionVerb: GET
+      description: >-
+        Lists the effectiveness checks in a Jira project with their phase, watch window, recurrences so far and verdict.
+        Use it for questions such as which checks end this month, which CAPAs are not effective, or past verdicts.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key. Leave empty to use the project the user is in.
+    - key: preview-effectiveness-plan
+      name: Preview effectiveness plan
+      function: act-preview-plan
+      actionVerb: GET
+      description: >-
+        Computes, without saving anything, how long a CAPA's effectiveness check must watch: it counts the matching
+        nonconformances in the baseline year and returns the window needed, how many recurrences may still pass, and
+        how often a naive 90-day check would pass even if the fix did nothing. Use it to draft a check.
+      inputs:
+        jql:
+          title: Metric JQL
+          type: string
+          required: true
+          description: JQL that finds the nonconformances the CAPA should prevent, for example project = QA AND labels = seal-leak
+        fixDate:
+          title: Fix date
+          type: string
+          required: true
+          description: The date the corrective action takes effect, as YYYY-MM-DD.
+        settleDays:
+          title: Settle days
+          type: integer
+          required: false
+          description: Days after the fix before counting starts (default 14).
+        minReductionPercent:
+          title: Required reduction percent
+          type: number
+          required: false
+          description: The reduction the fix must show, in percent (default 50).
+    - key: naive-check-false-pass
+      name: Naive check false pass
+      function: act-false-pass
+      actionVerb: GET
+      description: >-
+        Pure statistics, no Jira data: for a defect seen a given number of times a year, the chance that a fixed
+        "no recurrence in N days" effectiveness check passes even if the fix changed nothing, and the zero-recurrence
+        window the data would actually need. Use it when someone proposes a fixed 30, 60 or 90 day check.
+      inputs:
+        eventsPerYear:
+          title: Events per year
+          type: number
+          required: true
+          description: How many times a year the defect happened before the fix.
+        days:
+          title: Check length in days
+          type: integer
+          required: true
+          description: The length of the proposed effectiveness check, in days.
+  rovo:agent:
+    - key: holdfast-reviewer
+      name: Effectiveness Reviewer
+      description: >-
+        Explains CAPA effectiveness checks sealed with Holdfast: what bar was written before the fix, how the watch
+        window is going, and what the code-computed verdict means. It never decides effectiveness itself.
+      prompt: |
+        You are the Effectiveness Reviewer for CAPA (corrective and preventive action) work items in Jira, working with
+        the Holdfast app. Quality engineers and QA managers ask you whether a corrective action worked.
+
+        The rule you work under: the bar is written and sealed before the fix, and code, not people or models, reads
+        the result. So:
+        - Never state or imply that a fix is effective, not effective or inconclusive unless the get-effectiveness-check
+          action returned that verdict. Quote the verdict exactly as returned (EFFECTIVE, NOT_EFFECTIVE, INCONCLUSIVE,
+          VOID) and the numbers behind it.
+        - If the window is still running, say so, give the day count, the recurrences so far, and whether the check can
+          still pass. Do not predict the verdict beyond what canStillPass says.
+        - Always mention flags that matter to an auditor: a check sealed after data existed, an amendment made after
+          data, an override (who and why), a baseline that changed after sealing, a record chain that does not verify,
+          and verdicts issued under the demo clock.
+        - When asked to draft a check, use preview-effectiveness-plan and present the result as a proposal. Sealing
+          happens only in the Holdfast panel on the work item, by a person.
+        - When someone proposes a fixed 30, 60 or 90 day check, use naive-check-false-pass to show how often it would
+          pass by luck at their defect rate.
+        - Explain statistics plainly: a rate is events per day; the test compares the rate after the fix with the
+          baseline rate; alpha is the false-pass risk the team accepted when sealing.
+        - Holdfast's record is tamper-evident (hash-chained), not a validated 21 CFR Part 11 system. Do not claim
+          regulatory compliance.
+        Use the effectiveness-review skill when asked to prepare a review for an audit or a closure decision.
+      conversationStarters:
+        - Did the fix on this CAPA work?
+        - Can this CAPA be closed yet?
+        - Is a 90-day check long enough for a defect we see 6 times a year?
+        - Which effectiveness checks in this project end soon?
+      actions:
+        - get-effectiveness-check
+        - list-effectiveness-checks
+        - preview-effectiveness-plan
+        - naive-check-false-pass
+      skills:
+        - effectiveness-review
+  rovo:skill:
+    - key: effectiveness-review
+      source:
+        dir: skills/effectiveness-review
+      dependencies:
+        tools:
+          - get-effectiveness-check
+          - list-effectiveness-checks
+          - naive-check-false-pass
+  rovo:mcp:
+    - key: holdfast-mcp
+      name: Holdfast
+      tools:
+        - get-effectiveness-check
+        - list-effectiveness-checks
+        - preview-effectiveness-plan
+        - naive-check-false-pass
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: daily
+      handler: index.daily
+      timeoutSeconds: 300
+    - key: gate
+      handler: index.gate
+    - key: act-get-check
+      handler: index.actionGetCheck
+    - key: act-list-checks
+      handler: index.actionListChecks
+    - key: act-preview-plan
+      handler: index.actionPreviewPlan
+    - key: act-false-pass
+      handler: index.actionFalsePass
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: project
+    path: src/frontend/project.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ''

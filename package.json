@@ -1,0 +1,20 @@
+{
+  "name": "holdfast",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Holdfast: sealed CAPA effectiveness checks for Jira. Write the bar before the fix; code, not people, reads the result.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test --experimental-test-module-mocks \"test/*.test.mjs\"",
+    "sim": "node scripts/sim_false_pass.mjs",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "8.5.0",
+    "@forge/bridge": "7.3.0",
+    "@forge/kvs": "2.1.2",
+    "@forge/react": "12.5.0",
+    "@forge/resolver": "2.0.2",
+    "react": "18.3.1"
+  }
+}
