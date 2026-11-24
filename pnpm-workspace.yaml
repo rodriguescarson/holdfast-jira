@@ -1,3 +1,7 @@
 allowBuilds:
   iframe-resizer: false
 nodeLinker: hoisted
+overrides:
+  "glob@13.0.7": "14.0.2"
+  "minimatch@10.2.6": "11.0.1"
+  "prosemirror-view@1.41.5": "1.42.3"
