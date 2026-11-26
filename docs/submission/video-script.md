@@ -2,21 +2,23 @@
 
 Target length about 4:35 (Codegeist's limit: a public YouTube video under 5 minutes). About 540 words of voiceover,
 3:55 of speech at 140 words a minute, plus the clicks and pauses where the screen does the talking. The times below
-allow for both. Judges score Presentation on the video end to
-end, so it shows every surface working on a live site: the panel, the project page, the gate, the Rovo agent and MCP.
+allow for both. Judges score Presentation on the video end to end, so it shows every surface working on a live site:
+the panel, the project page, the gate, the Rovo agent and MCP.
 
 ## Before recording
 
-1. **Production install.** Deploy to production and install that version on the demo site, so no "Dev" badge shows
-   on the tab or the panel. A site holds one environment of an app at a time, so the development install comes off
-   first. Holdfast's stored records for project QA go with it; the Jira work items stay.
+1. **Production install.** Done on Nov 27, 2026: the demo site runs the production install, so no "Dev" badge shows
+   on the tab or the panel. A site holds one environment of an app at a time, so the development install came off
+   first, and Holdfast's stored records for project QA went with it; the Jira work items stayed. The gate on the Done
+   transition of QA's workflow still points at the development install, which is gone: remove it there.
 2. **A fresh project** where you are a project admin, for example "Infusion Pump Line", key PUMP (the keys below
    assume PUMP). Don't load the sample yet; that happens on camera.
 3. **The gate.** As a Jira admin, add the "Holdfast effectiveness gate" validator to the Done transition of the
    project's workflow.
 4. **Demo clock at Reset** on the project page (the banner must not show).
 5. **MCP client.** On the site, Holdfast's tools must be on (Atlassian Administration > Apps > Sites > your site >
-   Connected apps > Holdfast > Tools). Then connect Claude Code once:
+   Connected apps > Holdfast > Tools). The switch turned on during testing belonged to the development install, so
+   check it again for production. Then connect Claude Code once:
 
    ```powershell
    claude mcp add --transport http holdfast https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee
@@ -67,8 +69,9 @@ Say:
 
 ### 3. Sample data (0:36 to 1:06)
 
-Screen: the project's **Effectiveness checks** tab (beside Summary and Board). Click **Load sample data** and wait for
-the three CAPAs. Scroll to "Why the window is not a fixed 90 days" and hold on the table.
+Screen: the project's **Effectiveness checks** tab (under **More** if the tab row is full). Click
+**Load sample data** and wait for the three CAPAs. Scroll to "Why the window is not a fixed 90 days" and hold on the
+table.
 
 Say:
 > Say I'm a quality engineer on an infusion pump line. Load sample data gives me three CAPAs, each with a year of
@@ -77,10 +80,10 @@ Say:
 
 ### 4. Plan and seal (1:06 to 1:58)
 
-Screen: open "CAPA: Housing seal leaks on infusion pump IP-200". Click the Holdfast button under the summary to open
-the **Effectiveness check** panel. Click **Preview the plan**: hold on the baseline (12 events), the 104-day window,
-"passes with at most 0" and the chart. Click **Seal this check**, then **Seal** in the dialog. Scroll to the work
-item's comments and show the seal comment with its hash.
+Screen: open "CAPA: Housing seal leaks on infusion pump IP-200". Click the apps button under the summary, then
+**Effectiveness check**, to open the panel. Click **Preview the plan**: hold on the baseline (12 events), the
+104-day window, "passes with at most 0" and the chart. Click **Seal this check**, then **Seal** in the dialog. Scroll
+to the work item's comments and show the seal comment with its hash.
 
 Say:
 > This is the housing seal leak. The fix takes effect next week. Holdfast counts the matching nonconformances by the
@@ -148,8 +151,8 @@ Say:
 ### 10. Integrity and close (4:19 to 4:35)
 
 Screen: the seal-leak panel's **Record** tab: "Chain verified", each record with its SHA-256. Then the end card:
-Holdfast, the rule, "Built on Atlassian Forge", the GitHub link if the repository is public by then. The end card
-carries the rule; the voice stops before it.
+Holdfast, the rule, "Built on Atlassian Forge", github.com/rodriguescarson/holdfast-jira. The end card carries the
+rule; the voice stops before it.
 
 Say:
 > Everything runs on Forge, with no outside servers. Every record holds the hash of the one before it, so an edit

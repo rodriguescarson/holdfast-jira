@@ -1,9 +1,11 @@
 # Holdfast: Devpost story
 
 Paste each section into the matching Devpost field. Everything between the two rules below is the "About the
-project" story (about 1,750 words). The fields after it (category, bonus prizes, technical requirement, setup, built
-with) have their own boxes on the submission form. Text in square brackets is a placeholder to fill in before
-submitting. Numbers come from `docs/evidence.md`; re-run `node scripts/sim_false_pass.mjs` before changing one.
+project" story (about 1,750 words). The fields after it (category, bonus prizes, technical requirement, setup, video,
+links, built with) have their own boxes on the submission form. Text in square brackets is a placeholder to fill in
+before submitting. The installation link is long and signed, so it stays in the developer console (Distribution
+page, copy button) and out of this repository. Numbers come from `docs/evidence.md`; re-run
+`node scripts/sim_false_pass.mjs` before changing one.
 
 ---
 
@@ -157,21 +159,22 @@ user is the quality engineer who owns a CAPA and the QA manager who approves its
   (`skills/effectiveness-review/SKILL.md`) for audit reviews. The agent quotes the code's verdict and never decides
   one.
 - MCP: `rovo:mcp` exposes the same four tools, all read-only. Tested with an outside MCP client through Atlassian's
-  OAuth consent; all four answered. The skill's SKILL.md: [GitHub link, if the repository is public by then].
+  OAuth consent; all four answered. The skill is open source:
+  https://github.com/rodriguescarson/holdfast-jira/blob/master/skills/effectiveness-review/SKILL.md
 
 **How it meets the technical requirement.** A Forge app integrated with Jira (issue panel, project page, workflow
 validator, custom field, scheduled trigger, Jira REST APIs as the user and as the app) and with Rovo (agent, actions,
 skill and MCP server).
 
-**Installation and setup.** Install Holdfast on a Jira Cloud site from [production link from Distribution > Sharing].
-Then:
+**Installation and setup.** Install Holdfast on a Jira Cloud site from [installation link: the developer console's
+Distribution page, kept out of this repository]. Then:
 1. Open a company-managed or team-managed project where you are a project admin (or be a Jira admin), and open its
-   **Effectiveness checks** page: a project tab beside Summary and Board (on some sites it sits under Apps in the
-   project sidebar).
+   **Effectiveness checks** page: a project tab, under **More** when the tab row is full (on some sites it sits
+   under Apps in the project sidebar).
 2. Click **Load sample data**. It creates three CAPAs from an infusion pump line and a year of nonconformances for
    each; two checks come sealed.
-3. Open the seal-leak CAPA, open the **Effectiveness check** panel (the Holdfast button under the summary), click
-   **Preview the plan**, then **Seal this check**.
+3. Open the seal-leak CAPA, open the **Effectiveness check** panel (the apps button under the summary, then
+   **Effectiveness check**), click **Preview the plan**, then **Seal this check**.
 4. As a Jira admin, move the **demo clock** on the project page to +130 days: the seal leak reads EFFECTIVE and the
    label misprint NOT EFFECTIVE. At +430 days the sterile barrier breach reads INCONCLUSIVE.
 5. On a CAPA, click **Ask the Effectiveness Reviewer**.
@@ -181,5 +184,7 @@ Then:
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`.
 
 **Video.** [public YouTube link]
+
+**Try it out links.** https://github.com/rodriguescarson/holdfast-jira (Apache-2.0)
 
 **Built with.** atlassian-forge, jira, rovo, mcp, ui-kit, react, javascript, node.js, forge-kvs

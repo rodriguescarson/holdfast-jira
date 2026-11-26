@@ -23,12 +23,12 @@ Holdfast is a Forge app for Jira that:
 
 1. Install Holdfast on a Jira site (installation link in the Devpost entry).
 2. Open any company-managed or team-managed project where you are a project admin (or be a Jira admin), then its
-   **Effectiveness checks** page: a project tab beside Summary and Board (on some sites it sits under **Apps** in the
-   project sidebar).
+   **Effectiveness checks** page: a project tab, under **More** when the tab row is full (on some sites it sits under
+   **Apps** in the project sidebar).
 3. Click **Load sample data**. Holdfast creates three CAPAs from an infusion pump line and a year of nonconformances
    for each. Two checks come sealed; the seal-leak CAPA is left for you.
-4. Open the seal-leak CAPA, open the **Effectiveness check** panel (the Holdfast button under the summary), click
-   **Preview the plan**, then **Seal this check**.
+4. Open the seal-leak CAPA, open the **Effectiveness check** panel (the apps button under the summary, then
+   **Effectiveness check**), click **Preview the plan**, then **Seal this check**.
 5. Back on the project page (as a Jira admin), move the **demo clock** to +130 days. The seal-leak fix reads
    EFFECTIVE, the label retraining NOT EFFECTIVE, and the rare sterile breach is still being watched. At +430 days it
    reads INCONCLUSIVE. Every record written under the demo clock says so.

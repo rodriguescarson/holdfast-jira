@@ -3,7 +3,8 @@
 Status: built Nov 21 to 26, 2026 (56 tests pass); deployed to the development environment and tested end to end on
 the demo site on Nov 26 (panel, demo clock, override, extension, gate, Rovo agent, and an outside MCP client: the
 official MCP SDK 1.32.2 through Atlassian's OAuth consent listed the four tools as read-only and got an answer from
-each). Category: Apps for Specialized Industries.
+each). On Nov 27 the production environment (2.0.0) replaced the development install there. Category: Apps for
+Specialized Industries.
 Bonus targets: Rovo agent (primary) and MCP. Every number in the pitch, with its source: `docs/evidence.md`.
 
 ## The one rule
