@@ -239,3 +239,25 @@ test('the project view lists every check with its state', async () => {
   assert.deepEqual(v.checks.map((c) => c.verdict).sort(), ['EFFECTIVE', 'NOT_EFFECTIVE', null]);
   await setDemoDays(0);
 });
+
+test('when the demo clock moves back, a recorded verdict keeps its own evidence everywhere', async () => {
+  await setDemoDays(0);
+  const issue = ref(byScenario['label-misprint']);
+  const v = await service.getCheckView({ issue });
+  assert.equal(v.evaluation.phase, 'WAITING', 'under the real date the window has not started');
+  assert.equal(v.evaluation.ka, 0);
+  assert.equal(v.decided.counts.ka, 6);
+  assert.equal(v.decided.recurrences.length, 6, 'the verdict keeps the recurrences it counted');
+  assert.equal(v.drift ?? null, null, 'a window that has not ended is not drift');
+  const listed = (await service.getProjectView({ project: PROJECT })).checks.find((c) => c.issueKey === issue.key);
+  assert.equal(listed.phase, 'DECIDED');
+  assert.equal(listed.ka, 6, "the list shows the verdict's count, not today's");
+  assert.equal(listed.verdictDemoClockDays, 130);
+  const agent = await actions.getCheck({ issueKey: issue.key });
+  assert.equal(agent.progress, null);
+  assert.equal(agent.verdict.recurrences.length, 6);
+  const row = (await actions.listChecks({ projectKey: 'QA' })).checks.find((c) => c.issueKey === issue.key);
+  assert.equal(row.phase, 'DECIDED');
+  assert.equal(row.recurrences, 6);
+  assert.equal(row.verdictUnderDemoClock, true);
+});

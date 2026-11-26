@@ -359,9 +359,10 @@ function RecordTable({ records, chain }) {
   );
 }
 
-function Recurrences({ e }) {
+// After a verdict, the recurrences it counted; a later change to the data shows as drift above.
+function Recurrences({ e, d }) {
   const head = { cells: [{ key: 'k', content: 'Work item' }, { key: 'd', content: 'Occurred' }] };
-  const rows = e.recurrences.map((r) => ({
+  const rows = (d ? d.recurrences ?? [] : e.recurrences).map((r) => ({
     key: r.key,
     cells: [{ key: 'k', content: <Link href={`/browse/${r.key}`}>{r.key}</Link> }, { key: 'd', content: fmtDate(r.date) }],
   }));
@@ -375,7 +376,7 @@ function Recurrences({ e }) {
           </Text>
         </SectionMessage>
       ) : null}
-      <DynamicTable head={head} rows={rows} emptyView={e.phase === 'ENDED' ? 'No recurrences in the watch window.' : 'No recurrences in the watch window so far.'} />
+      <DynamicTable head={head} rows={rows} emptyView={d || e.phase === 'ENDED' ? 'No recurrences in the watch window.' : 'No recurrences in the watch window so far.'} />
     </Stack>
   );
 }
@@ -474,11 +475,11 @@ function CheckView({ data, onChange }) {
       <EventsChart data={data.chart} />
       <Tabs id="hf-tabs">
         <TabList>
-          <Tab>Recurrences ({e.ka})</Tab>
+          <Tab>Recurrences ({d ? d.counts.ka : e.ka})</Tab>
           <Tab>Sealed bar</Tab>
           <Tab>Record</Tab>
         </TabList>
-        <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><Recurrences e={e} /></Box></TabPanel>
+        <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><Recurrences e={e} d={d} /></Box></TabPanel>
         <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><SealedBar t={t} seal={data.seal} /></Box></TabPanel>
         <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><RecordTable records={data.records} chain={data.chain} /></Box></TabPanel>
       </Tabs>

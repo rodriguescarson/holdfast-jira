@@ -181,6 +181,9 @@ async function appendAfter(issueId, records, kind, body, author) {
 
 async function writeSummary(issue, st, evaluation, gate, c) {
   const t = st.terms;
+  // Once a verdict is recorded, the list shows the evidence it counted, not today's: the demo clock can move back
+  // to before the window, and a late report shows as drift in the panel instead.
+  const d = st.decided;
   await store.putSummary(issue.id, finite({
     issueId: issue.id,
     issueKey: issue.key,
@@ -195,13 +198,15 @@ async function writeSummary(issue, st, evaluation, gate, c) {
     baseline: { start: t.baseline.start, end: t.baseline.end, events: t.baseline.events, days: t.baseline.days },
     window: t.window,
     maxPassing: evaluation.maxPassing,
-    phase: evaluation.phase,
-    elapsedDays: evaluation.elapsedDays,
+    phase: d ? 'DECIDED' : evaluation.phase,
+    elapsedDays: d ? d.counts?.ta ?? evaluation.elapsedDays : evaluation.elapsedDays,
     windowDays: evaluation.windowDays,
-    ka: evaluation.ka,
-    canStillPass: evaluation.canStillPass,
+    ka: d ? d.counts?.ka ?? evaluation.ka : evaluation.ka,
+    canStillPass: d ? null : evaluation.canStillPass,
     baselineChanged: !evaluation.integrity.same,
-    verdict: st.decided?.verdict ?? null,
+    verdict: d?.verdict ?? null,
+    verdictOn: d?.evaluatedOn ?? null,
+    verdictDemoClockDays: d ? d.demoClockDays ?? 0 : null,
     overridden: Boolean(st.override),
     gate,
     demoClockDays: c.demoDays,
@@ -497,7 +502,8 @@ export function forAgent(view) {
     rule: { alpha: t.rule.alpha, minReductionPercent: Math.round(t.rule.minReduction * 100) },
     window: t.window,
     maxRecurrencesToPass: e.maxPassing,
-    progress: {
+    // A decided check's evidence is the verdict's own; live progress would describe today's data instead.
+    progress: view.decided ? null : {
       phase: e.phase,
       day: e.elapsedDays,
       of: e.windowDays,
@@ -509,6 +515,7 @@ export function forAgent(view) {
       verdict: view.decided.verdict,
       reason: view.decided.reason,
       counts: view.decided.counts,
+      recurrences: view.decided.recurrences ?? [],
       rateRatio: view.decided.ratio,
       extraDaysIfQuiet: view.decided.extraDaysIfQuiet,
       evaluatedOn: view.decided.evaluatedOn,

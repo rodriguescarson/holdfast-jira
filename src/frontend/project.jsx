@@ -53,6 +53,7 @@ function ChecksTable({ checks }) {
               c.afterData && c.sealedBeforeData ? { text: 'Amended after data', appearance: 'removed' } : null,
               c.overridden ? { text: 'Override', appearance: 'removed' } : null,
               c.baselineChanged ? { text: 'Baseline changed', appearance: 'removed' } : null,
+              c.verdict && c.verdictDemoClockDays ? { text: 'Demo clock verdict', appearance: 'default' } : null,
               !c.verdict && c.phase === 'RUNNING' && !c.canStillPass ? { text: 'Cannot pass', appearance: 'removed' } : null,
             ]}
           />

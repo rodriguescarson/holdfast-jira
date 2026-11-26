@@ -1,8 +1,9 @@
 # Design: Holdfast, sealed CAPA effectiveness checks for Jira
 
-Status: built Nov 21 to 26, 2026 (55 tests pass); deployed to the development environment and tested end to end on
-the demo site on Nov 26 (panel, demo clock, override, extension, gate, Rovo agent); the external MCP connection is not
-yet tested. Category: Apps for Specialized Industries.
+Status: built Nov 21 to 26, 2026 (56 tests pass); deployed to the development environment and tested end to end on
+the demo site on Nov 26 (panel, demo clock, override, extension, gate, Rovo agent, and an outside MCP client: the
+official MCP SDK 1.32.2 through Atlassian's OAuth consent listed the four tools as read-only and got an answer from
+each). Category: Apps for Specialized Industries.
 Bonus targets: Rovo agent (primary) and MCP. Facts and sources: `docs/research-2026-11-21.md`; every number in the
 pitch: `docs/evidence.md`.
 

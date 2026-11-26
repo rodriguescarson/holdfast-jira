@@ -35,6 +35,11 @@ Holdfast is a Forge app for Jira that:
 7. Optional (Jira admin): add the **Holdfast effectiveness gate** validator to your workflow's closing transition and
    try to close the label-misprint CAPA. The gate applies to CAPAs only: a work item with a sealed check, of a work
    type named CAPA, or labelled `capa` (the sample CAPAs are), so the nonconformances in the same workflow still close.
+8. Optional (MCP): a site admin turns the tools on in Atlassian Administration > Apps > Sites > your site > Connected
+   apps > Holdfast > Tools > **Enable tools**. Add `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`
+   to any MCP client (Claude Code: `claude mcp add --transport http holdfast <that URL>`, then `/mcp` to sign in) and
+   accept Atlassian's consent screen. The four tools are read-only; ask the client "Which CAPAs in QA were not
+   effective?".
 
 ## How the verdict is computed
 
