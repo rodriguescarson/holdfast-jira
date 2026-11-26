@@ -1,6 +1,8 @@
 # Design: Holdfast, sealed CAPA effectiveness checks for Jira
 
-Status: built Nov 21 to 26, 2026 (49 tests pass); not yet deployed. Category: Apps for Specialized Industries.
+Status: built Nov 21 to 26, 2026 (55 tests pass); deployed to the development environment and tested end to end on
+the demo site on Nov 26 (panel, demo clock, override, extension, gate, Rovo agent); the external MCP connection is not
+yet tested. Category: Apps for Specialized Industries.
 Bonus targets: Rovo agent (primary) and MCP. Facts and sources: `docs/research-2026-11-21.md`; every number in the
 pitch: `docs/evidence.md`.
 
@@ -23,9 +25,10 @@ pitch: `docs/evidence.md`.
   3. **Verdict**: when the window closes (daily scheduled trigger, or "Run evaluation now"), code computes the verdict
      from the sealed rule: EFFECTIVE, NOT EFFECTIVE, INCONCLUSIVE (with the extra quiet days that would decide it),
      or VOID. No model decides.
-  4. **Gate**: a Jira workflow validator refuses the closing transition until the verdict is EFFECTIVE or a project
-     admin records an override with a reason. It reads Holdfast's own records, not an editable field, and fails
-     closed.
+  4. **Gate**: a Jira workflow validator refuses a CAPA's closing transition until the verdict is EFFECTIVE or an
+     admin (project or Jira) records an override with a reason. It reads Holdfast's own records, not an editable
+     field, and fails closed. A CAPA is a work item with a sealed check, of a work type named CAPA, or labelled
+     `capa`; other work items in the same workflow pass.
   5. **Record**: the panel shows the sealed bar, the recurrences and every record with its hash; the verdict is
      also posted as a Jira comment.
   6. **Explain**: a Rovo agent reads the sealed record and the verdict, drafts plans and answers "can this close?",
@@ -47,7 +50,7 @@ pitch: `docs/evidence.md`.
 
 ## Surfaces (Forge, `manifest.yml`)
 - `jira:issuePanel` "Effectiveness check" (UI Kit): plan form with preview and chart, seal, progress, verdict,
-  sealed bar, record table, override and extension (project admins), "Ask the Effectiveness Reviewer".
+  sealed bar, record table, override and extension (project or Jira admins), "Ask the Effectiveness Reviewer".
 - `jira:projectPage` "Effectiveness checks": every check with progress, verdict and flags; the naive-check
   false-pass table; demo tools (load sample data, run evaluation now, demo clock for Jira admins).
 - `jira:workflowValidator` "Holdfast effectiveness gate" (function based, company- and team-managed projects).

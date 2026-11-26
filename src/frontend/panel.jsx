@@ -7,7 +7,9 @@ import ForgeReconciler, {
 import { rovo } from '@forge/bridge';
 import {
   call, fmtDate, addDays, pct, plural, shortHash, VerdictLozenge, Author, ClockBanner, EventsChart, Flags, VERDICT_MESSAGE,
+  VERDICT_WORDS,
 } from './common.jsx';
+import { naivePassChance } from '../engine/stats.js';
 
 const REDUCTIONS = [
   { label: 'At least 30% fewer', value: 0.3 },
@@ -77,6 +79,10 @@ function PreviewCard({ p, onSeal, busy }) {
           <Text>
             At this defect rate a plain "no recurrence in 90 days" check would pass {pct(p.naive90PassChance)} of the
             time even if the fix changed nothing.
+            {p.naive90PassChance <= 2 * rule.alpha
+              ? ` Ninety days happens to suit a defect this frequent; for one seen 4 times a year the same check passes ${pct(naivePassChance({ kb: 4, tb: 365 }, 90))} of the time.`
+              : ''}
+            {' '}Holdfast sizes every window from the defect's own rate.
           </Text>
         </SectionMessage>
         {!p.sealedBeforeData ? (
@@ -159,7 +165,7 @@ function PlanForm({ data, onSealed }) {
         </SectionMessage>
       ) : null}
       <Field id="hf-jql" label="Nonconformances this CAPA should prevent (JQL)" help="For example: project = QA AND labels = seal-leak">
-        <TextArea id="hf-jql" value={jql} onChange={(e) => edit(setJql)(e.target.value)} />
+        <TextArea id="hf-jql" defaultValue={jql} onChange={(e) => edit(setJql)(e.target.value)} />
       </Field>
       <Field id="hf-date" label="Count each one on" help="The date it happened. Blank dates fall back to Created.">
         <Select id="hf-date" options={fieldOptions} defaultValue={optionFor(fieldOptions, dateField)} onChange={(o) => edit(setDateField)(o.value)} />
@@ -169,7 +175,7 @@ function PlanForm({ data, onSealed }) {
           <DatePicker id="hf-fix" value={fixDate} onChange={edit(setFixDate)} />
         </Field>
         <Field id="hf-settle" label="Settle days before counting">
-          <Textfield id="hf-settle" type="number" value={settle} onChange={(e) => edit(setSettle)(e.target.value)} />
+          <Textfield id="hf-settle" type="number" defaultValue={settle} onChange={(e) => edit(setSettle)(e.target.value)} />
         </Field>
       </Inline>
       <Field id="hf-red" label="The fix must show">
@@ -263,13 +269,21 @@ const VERDICT_TITLES = {
   VOID: 'Void: this check cannot be judged',
 };
 
+const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// A rate ratio as a percent, with one decimal where whole percents would round a bound onto 0% or 100%.
+function share(x) {
+  const r = Math.round(x * 100);
+  return (r === 100 && x < 1) || (r === 0 && x > 0) ? `${(x * 100).toFixed(1)}%` : `${r}%`;
+}
+
 function rateText(ratio, alpha) {
   if (ratio?.estimate === null || ratio?.estimate === undefined) return '';
   const change = ratio.estimate <= 1
     ? `${Math.round((1 - ratio.estimate) * 100)}% fewer per day`
     : `${Math.round((ratio.estimate - 1) * 100)}% more per day`;
-  const bound = ratio.upper !== null && ratio.upper !== undefined
-    ? `; with ${Math.round((1 - alpha) * 100)}% confidence the new rate is at most ${Math.round(ratio.upper * 100)}% of the old`
+  const bound = Number.isFinite(ratio.upper)
+    ? `; with ${Math.round((1 - alpha) * 100)}% confidence the new rate is at most ${share(ratio.upper)} of the old`
     : '';
   return `: ${change}${bound}`;
 }
@@ -279,7 +293,7 @@ function VerdictCard({ d, t }) {
   return (
     <SectionMessage appearance={VERDICT_MESSAGE[d.verdict]} title={VERDICT_TITLES[d.verdict]}>
       <Stack space="space.100">
-        <Text>{d.reason.charAt(0).toUpperCase() + d.reason.slice(1)}.</Text>
+        {VERDICT_TITLES[d.verdict]?.toLowerCase().includes(d.reason.toLowerCase()) ? null : <Text>{sentence(d.reason)}.</Text>}
         <Text>
           Before the fix: {c.kb} in {c.tb} days. In the watch window: {c.ka} in {c.ta} days{rateText(d.ratio, t.rule.alpha)}.
         </Text>
@@ -297,7 +311,7 @@ function VerdictCard({ d, t }) {
 function GateMessage({ gate }) {
   return (
     <SectionMessage appearance={gate.pass ? 'success' : 'information'} title={gate.pass ? 'Closure gate: open' : 'Closure gate: blocked'}>
-      <Text>{gate.message.replace(/^Holdfast: /, '')}</Text>
+      <Text>{sentence(gate.message.replace(/^Holdfast: /, '').replace(/\d{4}-\d{2}-\d{2}/g, (iso) => fmtDate(iso)))}</Text>
     </SectionMessage>
   );
 }
@@ -361,7 +375,7 @@ function Recurrences({ e }) {
           </Text>
         </SectionMessage>
       ) : null}
-      <DynamicTable head={head} rows={rows} emptyView="No recurrences in the watch window so far." />
+      <DynamicTable head={head} rows={rows} emptyView={e.phase === 'ENDED' ? 'No recurrences in the watch window.' : 'No recurrences in the watch window so far.'} />
     </Stack>
   );
 }
@@ -386,11 +400,11 @@ function ReasonModal({ title, intro, confirmLabel, appearance, withDays, default
           <Text>{intro}</Text>
           {withDays ? (
             <Field id="hf-days" label="Extra days">
-              <Textfield id="hf-days" type="number" value={days} onChange={(e) => setDays(e.target.value)} />
+              <Textfield id="hf-days" type="number" defaultValue={days} onChange={(e) => setDays(e.target.value)} />
             </Field>
           ) : null}
           <Field id="hf-reason" label="Reason (sealed into the record)">
-            <TextArea id="hf-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <TextArea id="hf-reason" defaultValue={reason} onChange={(e) => setReason(e.target.value)} />
           </Field>
           {error ? <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage> : null}
         </Stack>
@@ -437,8 +451,15 @@ function CheckView({ data, onChange }) {
       {d ? <VerdictCard d={d} t={t} /> : <ProgressCard e={e} t={t} />}
       {data.override ? (
         <SectionMessage appearance="error" title="Closed by override, not by evidence">
-          <Text>{data.override.reason}</Text>
-          <Text size="small">Recorded {fmtDate(data.override.overriddenOn)} by a project admin; the verdict at the time was {data.override.verdictAtOverride ?? 'not yet computed'}.</Text>
+          <Stack space="space.100">
+            <Text>{data.override.reason}</Text>
+            <Inline space="space.050" alignBlock="center" shouldWrap>
+              <Text size="small">Recorded {fmtDate(data.override.overriddenOn)} by</Text>
+              <Author id={data.override.by} />
+              <Text size="small">as {data.override.role ?? 'admin'}.</Text>
+            </Inline>
+            <Text size="small">The verdict at the time: {VERDICT_WORDS[data.override.verdictAtOverride] ?? 'none yet'}.</Text>
+          </Stack>
         </SectionMessage>
       ) : null}
       {data.drift ? (

@@ -274,7 +274,7 @@ export function evaluate(sealed, current, today) {
 
 // What the workflow validator reads from the CAPA's issue property.
 export function gateFor({ sealed, evaluation, decided, override }) {
-  if (override) return { pass: true, state: 'OVERRIDE', message: `Holdfast: closure allowed by override (${override.by}).` };
+  if (override) return { pass: true, state: 'OVERRIDE', message: `Holdfast: closure allowed by an override recorded ${override.overriddenOn}, not by evidence.` };
   if (!sealed) return { pass: false, state: 'NO_CHECK', message: 'Holdfast: no effectiveness check has been sealed for this CAPA.' };
   if (decided) {
     if (decided.verdict === VERDICTS.EFFECTIVE) return { pass: true, state: decided.verdict, message: 'Holdfast: effectiveness shown.' };

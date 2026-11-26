@@ -18,9 +18,10 @@ modules:
     - key: holdfast-gate
       name: Holdfast effectiveness gate
       description: >-
-        Blocks this transition until the work item's sealed effectiveness check
-        reads EFFECTIVE, or a project admin has recorded an override. The check
-        is read from Holdfast's own record, not from an editable field.
+        Blocks this transition for a CAPA (a work type named CAPA, the label
+        capa, or any work item with a sealed check) until its sealed
+        effectiveness check reads EFFECTIVE or an admin records an override.
+        Other work items pass.
       function: gate
       projectTypes: [ 'company-managed', 'team-managed' ]
   jira:customField:
@@ -143,6 +144,8 @@ modules:
           pass by luck at their defect rate.
         - Explain statistics plainly: a rate is events per day; the test compares the rate after the fix with the
           baseline rate; alpha is the false-pass risk the team accepted when sealing.
+        - Write for people: plain words, the date field's name rather than its ID, and no raw field names such as
+          canStillPass, afterData or chain.ok.
         - Holdfast's record is tamper-evident (hash-chained), not a validated 21 CFR Part 11 system. Do not claim
           regulatory compliance.
         Use the effectiveness-review skill when asked to prepare a review for an audit or a closure decision.

@@ -14,16 +14,16 @@ Holdfast is a Forge app for Jira that:
    and the seal's hash is posted as a Jira comment so Jira's own history dates it.
 3. **Reads the result in code** when the window ends: EFFECTIVE, NOT EFFECTIVE, INCONCLUSIVE or VOID, from an exact
    test of two Poisson rates. Nobody can call it early, and no model decides it.
-4. **Gates closure**: a workflow validator blocks the CAPA's closing transition until the verdict is EFFECTIVE or a
-   project admin records an override, which stays on the record in red.
+4. **Gates closure**: a workflow validator blocks the CAPA's closing transition until the verdict is EFFECTIVE or an
+   admin records an override, which stays on the record in red.
 5. **Explains** with Rovo: the Effectiveness Reviewer agent (and the same tools over MCP) reads the sealed record and
    the verdict, and drafts plans, but never decides.
 
 ## Try it (about two minutes)
 
 1. Install Holdfast on a Jira site (installation link in the Devpost entry).
-2. Open any company-managed or team-managed project where you are a project admin, then **Apps > Effectiveness
-   checks** in the project sidebar.
+2. Open any company-managed or team-managed project where you are a project admin (or be a Jira admin), then
+   **Apps > Effectiveness checks** in the project sidebar.
 3. Click **Load sample data**. Holdfast creates three CAPAs from an infusion pump line and a year of nonconformances
    for each. Two checks come sealed; the seal-leak CAPA is left for you.
 4. Open the seal-leak CAPA, open the **Effectiveness check** panel (the Holdfast button under the summary), click
@@ -33,7 +33,8 @@ Holdfast is a Forge app for Jira that:
    reads INCONCLUSIVE. Every record written under the demo clock says so.
 6. In a CAPA, click **Ask the Effectiveness Reviewer**, or open Rovo chat and ask "Did the fix on QA-1 work?".
 7. Optional (Jira admin): add the **Holdfast effectiveness gate** validator to your workflow's closing transition and
-   try to close the label-misprint CAPA.
+   try to close the label-misprint CAPA. The gate applies to CAPAs only: a work item with a sealed check, of a work
+   type named CAPA, or labelled `capa` (the sample CAPAs are), so the nonconformances in the same workflow still close.
 
 ## How the verdict is computed
 

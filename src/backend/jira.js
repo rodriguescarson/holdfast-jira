@@ -69,12 +69,14 @@ export async function searchEvents(as, jql, dateField, { cap = 5000 } = {}) {
 }
 
 export async function getIssue(as, keyOrId) {
-  const data = await jiraFetch(as, route`/rest/api/3/issue/${keyOrId}?fields=summary,project,status`);
+  const data = await jiraFetch(as, route`/rest/api/3/issue/${keyOrId}?fields=summary,project,status,issuetype,labels`);
   return {
     id: String(data.id),
     key: data.key,
     summary: data.fields?.summary ?? '',
     status: data.fields?.status?.name ?? '',
+    type: data.fields?.issuetype?.name ?? '',
+    labels: data.fields?.labels ?? [],
     project: { id: String(data.fields?.project?.id ?? ''), key: data.fields?.project?.key ?? '' },
   };
 }
@@ -112,10 +114,15 @@ async function havePermission(query, key) {
 // Project admins of the project, and Jira admins (who can administer every project), may use the admin actions.
 // A project created through the REST API does not put its creator in the Administrators role, so a Jira admin who
 // created it would otherwise be locked out.
-export async function canAdminProject(projectKey) {
+export async function adminRole(projectKey) {
   const data = await jiraFetch('user', route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER`);
   const p = data?.permissions ?? {};
-  return Boolean(p.ADMINISTER_PROJECTS?.havePermission || p.ADMINISTER?.havePermission);
+  if (p.ADMINISTER_PROJECTS?.havePermission) return 'project admin';
+  if (p.ADMINISTER?.havePermission) return 'Jira admin';
+  return null;
+}
+export async function canAdminProject(projectKey) {
+  return Boolean(await adminRole(projectKey));
 }
 export function isJiraAdmin() {
   return havePermission(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, 'ADMINISTER');

@@ -128,15 +128,12 @@ function sealComment(body, record) {
   ]);
 }
 
+const VERDICT_TEXT = { EFFECTIVE: 'EFFECTIVE', NOT_EFFECTIVE: 'NOT EFFECTIVE', INCONCLUSIVE: 'INCONCLUSIVE', VOID: 'VOID' };
+
 function verdictComment(body, record) {
-  const words = {
-    EFFECTIVE: 'EFFECTIVE',
-    NOT_EFFECTIVE: 'NOT EFFECTIVE',
-    INCONCLUSIVE: 'INCONCLUSIVE',
-    VOID: 'VOID',
-  }[body.verdict];
+  const words = VERDICT_TEXT[body.verdict];
   return jira.adf([
-    [jira.bold(`Holdfast verdict: ${words}.`), ` ${body.reason}.`],
+    [jira.bold(`Holdfast verdict: ${words}.`), ` ${body.reason.charAt(0).toUpperCase()}${body.reason.slice(1)}.`],
     [`Watch window ${body.window.start} to ${body.window.end}: ${body.counts.ka} recurrence${body.counts.ka === 1 ? '' : 's'}; baseline ${body.counts.kb} in ${body.counts.tb} days.`],
     body.extraDaysIfQuiet ? [`If nothing else recurs, ${body.extraDaysIfQuiet} more days would be needed; an extension is recorded as an amendment after data.`] : null,
     [`Computed by code from the sealed rule on ${body.evaluatedOn}. Record ${record.seq}, hash `, jira.code(record.hash), body.demoClockDays ? ` (demo clock +${body.demoClockDays} days).` : '.'],
@@ -145,9 +142,9 @@ function verdictComment(body, record) {
 
 function overrideComment(body, record) {
   return jira.adf([
-    [jira.bold('Holdfast override recorded by a project admin.'), ' Closure is now allowed by override, not by evidence.'],
+    [jira.bold(`Holdfast override recorded by a ${body.role ?? 'project admin'}.`), ' Closure is now allowed by override, not by evidence.'],
     [`Reason: ${body.reason}`],
-    [`Verdict at the time: ${body.verdictAtOverride ?? 'none yet'}. Record ${record.seq}, hash `, jira.code(record.hash), '.'],
+    [`Verdict at the time: ${VERDICT_TEXT[body.verdictAtOverride] ?? 'none yet'}. Record ${record.seq}, hash `, jira.code(record.hash), '.'],
   ]);
 }
 
@@ -287,7 +284,11 @@ async function finalizeIfDue(issue, c) {
 }
 
 // Everything the issue panel and the Rovo actions need about one CAPA's check.
-export async function getCheckView({ issue, as = 'user' }) {
+export async function getCheckView({ issue: given, as = 'user' }) {
+  // A panel's context carries no summary. Read it, so the project list keeps showing the CAPA's title.
+  const issue = given.summary === undefined
+    ? { ...given, summary: (await jira.getIssue(as, given.id).catch(() => null))?.summary }
+    : given;
   const c = await clock();
   const { records } = await finalizeIfDue(issue, c);
   if (!records.length) {
@@ -333,7 +334,8 @@ export async function getCheckView({ issue, as = 'user' }) {
 export async function overrideCheck({ issue, accountId, reason }) {
   const text = String(reason ?? '').trim();
   if (text.length < 20) throw new UserError('Give a reason of at least 20 characters. It is sealed into the record and shown to auditors.');
-  if (!(await jira.canAdminProject(issue.projectKey))) throw new UserError('Only project admins or Jira admins can record an override.');
+  const role = await jira.adminRole(issue.projectKey);
+  if (!role) throw new UserError('Only project admins or Jira admins can record an override.');
   const c = await clock();
   const records = await store.getRecords(issue.id);
   if (!records.length) throw new UserError('There is no sealed check to override.');
@@ -341,7 +343,7 @@ export async function overrideCheck({ issue, accountId, reason }) {
   if (st.override) throw new UserError('An override is already recorded for this check.');
   const record = await appendAfter(issue.id, records, 'OVERRIDE', {
     reason: text.slice(0, 2000),
-    role: 'project admin',
+    role,
     verdictAtOverride: st.decided?.verdict ?? null,
     overriddenOn: c.today,
     demoClockDays: c.demoDays,
@@ -373,11 +375,22 @@ export async function extendCheck({ issue, accountId, days, reason }) {
   return record;
 }
 
+// The gate guards CAPAs: a work item with a sealed check, of a work type named CAPA, or labelled capa. Other work
+// items in the same workflow (the nonconformances, say) pass.
+export function isCapa(issue) {
+  return /\bcapa\b/i.test(issue.type ?? '') || (issue.labels ?? []).some((l) => String(l).toLowerCase() === 'capa');
+}
+
 // The workflow validator's answer. Read-only and fail-closed; it reads Holdfast's own records, not an issue field.
 export async function gateForIssue(issueKey) {
   const issue = await jira.getIssue('app', issueKey);
   const records = await store.getRecords(issue.id);
-  if (!records.length) return gateFor({ sealed: null });
+  if (!records.length) {
+    if (!isCapa(issue)) {
+      return { pass: true, state: 'NOT_A_CAPA', message: 'Holdfast: not a CAPA (no CAPA work type, no capa label, no sealed check), so the gate does not apply.' };
+    }
+    return gateFor({ sealed: null });
+  }
   const chain = verifyChain(records);
   if (!chain.ok) {
     return { pass: false, state: 'BROKEN', message: `Holdfast: this check's record chain does not verify (record ${chain.brokenAt}: ${chain.reason}). Closure stays blocked until it is investigated.` };
@@ -405,7 +418,8 @@ export async function runEvaluation({ projectId = null } = {}) {
       // A CAPA deleted since it was sealed (or its project moved to the trash): mark it once and stop evaluating it
       // every day. Its records stay; opening its panel after a restore rewrites the summary and brings it back.
       try {
-        await jira.getIssue('app', s.issueId);
+        const live = await jira.getIssue('app', s.issueId);
+        issue.summary = live.summary || s.title;
       } catch (err) {
         if (err.status !== 404) throw err;
         await store.putSummary(s.issueId, { ...s, missing: true, missingSince: c.today });

@@ -48,6 +48,13 @@ test('loading the sample creates the CAPAs in short steps, dates the nonconforma
   await assert.rejects(loadSample({ project: PROJECT, accountId: ME }), /already loaded/);
 });
 
+test('opening a panel (whose context has no summary) keeps the CAPA title in the project list', async () => {
+  const { summary, ...panelIssue } = ref(byScenario['label-misprint']);
+  await service.getCheckView({ issue: panelIssue });
+  const listed = (await service.getProjectView({ project: PROJECT })).checks.find((c) => c.issueKey === panelIssue.key);
+  assert.equal(listed.title, summary);
+});
+
 test('the unsealed CAPA offers its suggested plan, previews it and seals it', async () => {
   const hero = ref(byScenario['seal-leak']);
   const none = await service.getCheckView({ issue: hero });
@@ -73,8 +80,16 @@ test('before the windows end, the gate stays closed and says why', async () => {
   const blocked = await entry.gate({ issue: { key: byScenario['seal-leak'].key } });
   assert.equal(blocked.result, false);
   assert.match(blocked.errorMessage, /watch window starts/);
-  const noCheck = jira.state.addIssue({ summary: 'CAPA without a check' });
-  assert.equal((await entry.gate({ issue: { key: noCheck.key } })).result, false);
+  const noCheck = jira.state.addIssue({ summary: 'CAPA without a check', labels: ['capa'] });
+  const unsealed = await entry.gate({ issue: { key: noCheck.key } });
+  assert.equal(unsealed.result, false, 'a CAPA with no sealed check cannot close');
+  assert.match(unsealed.errorMessage, /no effectiveness check has been sealed/);
+  const nc = [...jira.state.issues.values()].find((i) => i.fields.labels.some((l) => l.startsWith('hf-label-misprint')));
+  assert.equal((await entry.gate({ issue: { key: nc.key } })).result, true, 'a nonconformance in the same workflow is not gated');
+  assert.equal(service.isCapa({ type: 'CAPA', labels: [] }), true);
+  assert.equal(service.isCapa({ type: 'Corrective action (CAPA)', labels: [] }), true);
+  assert.equal(service.isCapa({ type: 'Task', labels: ['Capa'] }), true);
+  assert.equal(service.isCapa({ type: 'Escapade', labels: ['capacity'] }), false);
 });
 
 test('130 days on: the seal-leak fix is EFFECTIVE, the retraining NOT EFFECTIVE, the rare defect still watching', async () => {
@@ -127,7 +142,12 @@ test('an override opens the gate and stays on the record', async () => {
   const v = await service.getCheckView({ issue });
   assert.equal(v.gate.pass, true);
   assert.equal(v.gate.state, 'OVERRIDE');
+  assert.match(v.gate.message, /override recorded \d{4}-\d{2}-\d{2}, not by evidence/);
+  assert.equal(v.override.role, 'project admin');
+  assert.equal(v.override.by, ME);
   assert.equal(v.decided.verdict, 'NOT_EFFECTIVE', 'the override does not change the verdict');
+  const comment = JSON.stringify(jira.state.comments.at(-1).body);
+  assert.match(comment, /Verdict at the time: NOT EFFECTIVE\./);
   await assert.rejects(service.overrideCheck({ issue, accountId: ME, reason: 'A second override attempt on the same check.' }), /already recorded/);
 });
 
@@ -178,11 +198,12 @@ test('Rovo actions: read-only answers built from the same record', async () => {
 });
 
 test('a Jira admin who is not a project admin may use the admin actions; others may not', async () => {
-  const { canAdminProject } = await import('../src/backend/jira.js');
+  const { canAdminProject, adminRole } = await import('../src/backend/jira.js');
   const issue = ref(byScenario['sterile-breach']);
   try {
     jira.state.perms = { ADMINISTER_PROJECTS: false, ADMINISTER: true };
     assert.equal(await canAdminProject('QA'), true);
+    assert.equal(await adminRole('QA'), 'Jira admin', 'an override by a Jira admin is recorded with that role');
     jira.state.perms = { ADMINISTER_PROJECTS: true, ADMINISTER: false };
     assert.equal(await canAdminProject('QA'), true);
     jira.state.perms = { ADMINISTER_PROJECTS: false, ADMINISTER: false };

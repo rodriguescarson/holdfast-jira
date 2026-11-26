@@ -22,7 +22,12 @@ export function addDays(iso, n) {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d) + n * 86400000).toISOString().slice(0, 10);
 }
-export const pct = (x, digits = 0) => `${(x * 100).toFixed(digits)}%`;
+// Whole percents, with one decimal under 1% so a small chance never reads as 0%.
+export const pct = (x, digits) => {
+  if (digits !== undefined) return `${(x * 100).toFixed(digits)}%`;
+  if (x > 0 && x < 0.001) return 'under 0.1%';
+  return `${(x * 100).toFixed(x > 0 && x < 0.01 ? 1 : 0)}%`;
+};
 export const plural = (n, word, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 export const shortHash = (h) => (h ? `${h.slice(0, 10)}…${h.slice(-4)}` : '');
 
