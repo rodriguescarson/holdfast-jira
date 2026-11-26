@@ -1,61 +1,77 @@
-# Design: CAPA effectiveness checks for Jira (working name "Holdfast")
+# Design: Holdfast, sealed CAPA effectiveness checks for Jira
 
-Status: draft, Nov 21, 2026. Category: Apps for Specialized Industries. Bonus targets: Rovo agent (primary),
-MCP, Teamwork Graph. Facts and sources: `docs/research-2026-11-21.md`.
+Status: built Nov 21 to 26, 2026 (49 tests pass); not yet deployed. Category: Apps for Specialized Industries.
+Bonus targets: Rovo agent (primary) and MCP. Facts and sources: `docs/research-2026-11-21.md`; every number in the
+pitch: `docs/evidence.md`.
 
 ## The one rule
 **Write the bar before the fix. Code, not people, reads the result.**
 
 ## Who and what
 - User: the quality engineer who owns a CAPA (corrective and preventive action) at a medical device, pharma or
-  automotive maker, and the QA manager who must approve its closure. ISO 13485 clause 8.5.2 requires reviewing the
+  automotive maker, and the QA manager who approves its closure. ISO 13485 clause 8.5.2 requires reviewing the
   effectiveness of corrective action; auditors read that review.
 - The failure mode: the effectiveness check is written after the fact ("no recurrence in 90 days") and is too short
-  to tell anything. For an event seen about once every two months (0.5 a month), zero recurrences in 90 days happens
-  with probability e^-1.5 = 22% even if the fix did nothing.
+  to tell anything. For a defect seen six times a year, zero recurrences in 90 days happens 22.8% of the time even
+  if the fix changed nothing (`docs/evidence.md` E1).
 - What the app does:
-  1. **Plan**: from the nonconformance history in Jira (JQL + an occurrence-date field), estimate the baseline rate
-     and compute how long the team must watch to tell a real reduction from luck.
-  2. **Seal**: the success criteria are frozen before the fix (SHA-256 of the canonical record, author, time).
-     Amendments are allowed only as new sealed versions, each marked "before data" or "after data".
-  3. **Verdict**: when the window closes (scheduled trigger), code computes the verdict from the sealed rule:
-     EFFECTIVE, NOT EFFECTIVE, INCONCLUSIVE (extend the window, with the extra days needed), or VOID (the metric
-     definition or data source changed, or the data has a gap). The model never decides.
-  4. **Gate**: a Jira workflow validator refuses to close the CAPA until the verdict is EFFECTIVE (or a QA manager
-     records an override with a reason, which is itself sealed and shown).
-  5. **Record**: an audit-ready effectiveness review written to Confluence (criteria, data, verdict, hashes).
-  6. **Memory**: a Rovo agent drafts checks, explains verdicts, and finds similar past CAPAs and how they ended.
+  1. **Plan**: from the nonconformance history in Jira (metric JQL plus an occurrence-date field), count the baseline
+     and work out how long the team must watch to tell a real reduction from luck.
+  2. **Seal**: the bar is frozen before the fix as the first record of a SHA-256 hash chain, and the seal's hash is
+     posted as a Jira comment so Jira's own history dates it. Changes come only as new records: an extension after
+     an INCONCLUSIVE verdict is an AMEND marked "after data"; an override is its own record.
+  3. **Verdict**: when the window closes (daily scheduled trigger, or "Run evaluation now"), code computes the verdict
+     from the sealed rule: EFFECTIVE, NOT EFFECTIVE, INCONCLUSIVE (with the extra quiet days that would decide it),
+     or VOID. No model decides.
+  4. **Gate**: a Jira workflow validator refuses the closing transition until the verdict is EFFECTIVE or a project
+     admin records an override with a reason. It reads Holdfast's own records, not an editable field, and fails
+     closed.
+  5. **Record**: the panel shows the sealed bar, the recurrences and every record with its hash; the verdict is
+     also posted as a Jira comment.
+  6. **Explain**: a Rovo agent reads the sealed record and the verdict, drafts plans and answers "can this close?",
+     but never decides. The same read-only tools are exposed over MCP.
 
-## Statistics (deterministic, unit-tested)
-- Counts of events per day from JQL over an occurrence-date field; rate = count / exposure days.
-- Baseline: the window before the fix (default up to 365 days). After: from the effective date (fix date + settle
-  period) to the end of the window.
-- Test: exact conditional binomial test for two Poisson rates. Given k_before in t_before and k_after in t_after,
-  under H0 (no reduction) k_after | n ~ Binomial(n, t_after / (t_before + t_after)); p = P(X <= k_after).
-- Rule as sealed: required reduction (e.g. at least 50%) and significance (alpha, default 0.05). EFFECTIVE when the
-  one-sided test rejects "rate_after >= (1 - target) x rate_before" at alpha. NOT EFFECTIVE when the after-rate is
-  at or above the before-rate with p < alpha the other way, or when the upper confidence bound on the ratio stays above
-  the target at the window's end. INCONCLUSIVE otherwise, with the days needed computed from the planner.
-- Planner: smallest watch window T with P(0 events | no improvement) <= alpha, i.e. T >= ln(1/alpha) / rate, and the
-  window for a target reduction at a chosen power (simulation-free closed forms where possible).
-- VOID: the JQL or field changed after sealing, the baseline holds fewer than a minimum number of events, or days in
-  the window have no data source.
+## Statistics (deterministic, unit-tested: `src/engine/stats.js`)
+- Baseline: `kb` events in `tb` days before the fix (default 365 days, ending before the earlier of the fix date and
+  today). Watch window: `ka` events in `ta` days, starting after the fix date plus a settle period.
+- Test: exact conditional test of two Poisson rates. Given the total `n = kb + ka`, under a rate ratio `rho`,
+  `ka | n ~ Binomial(n, rho·ta / (rho·ta + tb))`; one-sided Clopper-Pearson bounds on the ratio.
+- Rule as sealed: alpha (0.01, 0.05 or 0.1) and the required reduction (30, 50, 75 or 90%).
+  - **EFFECTIVE**: the reduction is significant at alpha and the estimate meets the target.
+  - **NOT EFFECTIVE**: the data shows, at alpha, that the rate falls short of the target.
+  - **INCONCLUSIVE**: neither; the panel shows how many more quiet days would decide it.
+  - **VOID**: the baseline has fewer than 3 events, or its sealed work item keys changed.
+- Planner: the shortest window with 80% power for the effect the team plans for. For "removes the cause" that is
+  the zero-recurrence window `tb·(alpha^(-1/kb) - 1)`: 104 days at 12 events a year, 407 at 4 a year.
+- Simulated false-pass rate when the fix does nothing: about 2.2% at a nominal 5%.
 
-## Surfaces (Forge)
-- `jira:issuePanel` on the CAPA work item: plan, seal, live status, verdict, history of sealed versions.
-- `jira:workflowValidator`: blocks closure without an EFFECTIVE verdict or a sealed override.
-- `jira:projectPage` (or global page): all checks, verdict mix, calibration of past checks, "watch list" of checks
-  near their window's end.
-- `scheduledTrigger` (daily): recompute running checks and issue verdicts when windows close.
-- Confluence: write the effectiveness review page (and a macro to embed a live check), declared via
-  `app.compatibility` with Jira required.
-- `rovo:agent` "Effectiveness reviewer" + `action`s (GET first: plan_check, get_check, find_similar, explain_verdict)
-  + `rovo:skill` (the review procedure) + `rovo:mcp` exposing the same actions to Claude Code / Cursor.
-- Teamwork Graph: read the CAPA's linked goals, owners and teams (curated queries, asUser) into the review.
-- Storage: Forge SQL (checks, sealed versions, measurements, verdicts), added before sharing.
-- Sample data: a "Load sample quality data" action that creates a demo project's nonconformances with occurrence
-  dates over the past year, so a judge can try it on a fresh site in two minutes.
+## Surfaces (Forge, `manifest.yml`)
+- `jira:issuePanel` "Effectiveness check" (UI Kit): plan form with preview and chart, seal, progress, verdict,
+  sealed bar, record table, override and extension (project admins), "Ask the Effectiveness Reviewer".
+- `jira:projectPage` "Effectiveness checks": every check with progress, verdict and flags; the naive-check
+  false-pass table; demo tools (load sample data, run evaluation now, demo clock for Jira admins).
+- `jira:workflowValidator` "Holdfast effectiveness gate" (function based, company- and team-managed projects).
+- `jira:customField` "Occurred on" (date): when a nonconformance happened, as opposed to when it was logged.
+- `scheduledTrigger` (daily): finalizes verdicts for windows that have closed.
+- `rovo:agent` "Effectiveness Reviewer" with four GET actions (`get-effectiveness-check`,
+  `list-effectiveness-checks`, `preview-effectiveness-plan`, `naive-check-false-pass`), the `rovo:skill`
+  `effectiveness-review` (an audit review procedure), and `rovo:mcp` exposing the same four tools.
+- Storage: Forge KVS. Records `rec:<issueId>:<seq>` are written once (`FAIL_IF_EXISTS`); `check:`, `suggest:` and
+  `sample:` keys are caches and state; `settings:demo-clock-days` holds the demo clock.
+
+## Integrity
+- Each record stores the hash of the previous one; an edit anywhere breaks the chain, the panel says so and the gate
+  stays closed.
+- The baseline's work item keys are sealed; a key added or removed later is named and makes the verdict VOID.
+- A recorded verdict that today's data would read differently (a late or backdated report) is shown as drift.
+- The demo clock moves "today" for the whole site so verdicts can be seen in minutes; it shows in a banner and is
+  written into every record made while it is on.
+
+## Deferred
+- Teamwork Graph (a CAPA's linked goals, owners and teams in the review).
+- A Confluence effectiveness review page and macro.
+- "Find similar past CAPAs" in the agent.
 
 ## Not doing
 - No Forge LLM (pay per token; Rovo writes the prose).
-- No claims of regulatory compliance or 21 CFR Part 11 validation; the record is tamper-evident, not certified.
+- No claim of regulatory compliance or 21 CFR Part 11 validation; the record is tamper-evident, not certified.

@@ -14,17 +14,17 @@ importers:
   .:
     dependencies:
       '@forge/api':
-        specifier: 8.5.0
-        version: 8.5.0
+        specifier: 8.5.1
+        version: 8.5.1
       '@forge/bridge':
-        specifier: 7.3.0
-        version: 7.3.0(@types/react@18.3.31)(react@18.3.1)
+        specifier: 7.4.0
+        version: 7.4.0(@types/react@18.3.31)(react@18.3.1)
       '@forge/kvs':
-        specifier: 2.1.2
-        version: 2.1.2
+        specifier: 2.1.3
+        version: 2.1.3
       '@forge/react':
-        specifier: 12.5.0
-        version: 12.5.0(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))
+        specifier: 12.6.0
+        version: 12.6.0(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))
       '@forge/resolver':
         specifier: 2.0.2
         version: 2.0.2
@@ -572,8 +572,8 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@forge/api@8.5.0':
-    resolution: {integrity: sha512-xmDM/g6a/3GqyxQHhH2l9VWEhbnjqOkbI8weZ95l0se3baXR2xGlt/D6Ar8qgGBiP4TtXA72YUScM1K3b6giVg==}
+  '@forge/api@8.5.1':
+    resolution: {integrity: sha512-CrVC8xsAuHKmGJ8xOZkxt5OIeGZtu+speYYPG6nngdrHaOyfnubI4ERLkTEvAncUucjXDJ8Kjkcc0SCwsYsRug==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -588,8 +588,8 @@ packages:
       typescript:
         optional: true
 
-  '@forge/bridge@7.3.0':
-    resolution: {integrity: sha512-+m0ieeUe/ms/p0e2OLae2TLrHHf5ow3FtS0n6S6nsxNG050aORkIQPMtYsfBv1gJHeoAwrBo+BCU9lJmIw5/hg==}
+  '@forge/bridge@7.4.0':
+    resolution: {integrity: sha512-sCPLCJ1mC9al3np1OUZuopxZep2vbjsHpIbeiUfJfr4inc0oKu/Cp8+31byLI30PqhqNVOgs0BV5NvduoxtHrQ==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -604,32 +604,32 @@ packages:
       typescript:
         optional: true
 
-  '@forge/i18n@1.0.1':
-    resolution: {integrity: sha512-iZqAOvaq0MwMPplC0U0HLpQ/cOYUumxH3D6OO3PoSBDm6P1tD2Bdb8lND0CmL1+SZhsp7GS5DDd265/sVyMMDA==}
+  '@forge/i18n@1.0.2':
+    resolution: {integrity: sha512-Bp7bnyH26yg4uJ84KhLwHXpi0Gc1BKx7AaJO67GvVahlHl8YCDH/ePb0KH77IOb9K/yOmsjaJJ2vK3wY/c/p3A==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@forge/kvs@2.1.2':
-    resolution: {integrity: sha512-/I9ZUj+v6LR3VAqlQqmfIPgjG70cMLt8Pq5GBwR4QkaSI64pa+lTUv/jCWtlqh3OPWXjhIFZsVrAJmVwSeykvg==}
+  '@forge/kvs@2.1.3':
+    resolution: {integrity: sha512-azBh6daRsYtWIjDGiWTNEYMtIbkHCj+XUhYu86vmdEMzHlHp4b0yurWbSw9BV4spSpZxrUJGJ61Z+vhCqGaiKA==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@forge/manifest@13.9.0':
-    resolution: {integrity: sha512-rPFbBMi/K3uKBs8mo3hfA8656tPgcsqz7J6I5nNtLedHA+7AtVafoHUikvNLbqQFI527NLr1HIZvI+5CNgYOIQ==}
+  '@forge/manifest@13.9.1':
+    resolution: {integrity: sha512-W2Jh1EtqAO6djKMntTFrhAcCpXbL4o7UwyD6I6Ffro4M3nSxFW0qFJpOmcw5FGF+x7fKEbcH9OW7efP1Plra+Q==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  '@forge/react@12.5.0':
-    resolution: {integrity: sha512-NDpTgiXdoOAlLKRId/42klUINoBkUeH4BuxiK5261XMxRuxA4nvjQdnKqh07y+PEv+StQ34SoprmLr0leBMOWQ==}
+  '@forge/react@12.6.0':
+    resolution: {integrity: sha512-MP+SOTcs/t83Vlb+bEiqKQx/knlLfJvVqoh/0edO+wFDZQzROwhAOoByCZ471Fl7nsa+YFqu1crR2wE117v42g==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -644,8 +644,8 @@ packages:
       typescript:
         optional: true
 
-  '@forge/util@4.0.0':
-    resolution: {integrity: sha512-2ihfU7XzENt4CjklAwvwyzWZbwiocvy/XOzwX/7kuCVSb8fXozwuwXtMbPwrgAIgqiWhQpSFDorQm6CMmVCYAw==}
+  '@forge/util@4.1.0':
+    resolution: {integrity: sha512-g1DjLkcMrQjyA7fr1j/lCj6Bp5jn9T9td6kR3tdwX1JNuM9IeF/17K5O6LgiuG3z6d07BMa1Ij42Qv70lAv2WA==}
     peerDependencies:
       typescript: '>=5.0.0'
     peerDependenciesMeta:
@@ -2809,26 +2809,26 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@forge/api@8.5.0':
+  '@forge/api@8.5.1':
     dependencies:
       '@forge/auth': 1.0.0
       '@forge/egress': 3.0.1
-      '@forge/i18n': 1.0.1
-      '@forge/manifest': 13.9.0
-      '@forge/util': 4.0.0
+      '@forge/i18n': 1.0.2
+      '@forge/manifest': 13.9.1
+      '@forge/util': 4.1.0
       headers-utils: 3.0.2
 
   '@forge/auth@1.0.0':
     dependencies:
       tslib: 2.9.1
 
-  '@forge/bridge@7.3.0(@types/react@18.3.31)(react@18.3.1)':
+  '@forge/bridge@7.4.0(@types/react@18.3.31)(react@18.3.1)':
     dependencies:
       '@atlaskit/adf-schema': 56.7.3(react@18.3.1)
       '@atlaskit/tokens': 1.61.0(@types/react@18.3.31)(react@18.3.1)
       '@forge/egress': 3.0.1
-      '@forge/i18n': 1.0.1
-      '@forge/manifest': 13.9.0
+      '@forge/i18n': 1.0.2
+      '@forge/manifest': 13.9.1
       '@forge/resolver': 2.0.2
       '@types/history': 4.7.11
       '@types/iframe-resizer': 3.5.13
@@ -2840,17 +2840,17 @@ snapshots:
 
   '@forge/egress@3.0.1': {}
 
-  '@forge/i18n@1.0.1':
+  '@forge/i18n@1.0.2':
     dependencies:
       lodash: 4.18.1
 
-  '@forge/kvs@2.1.2':
+  '@forge/kvs@2.1.3':
     dependencies:
-      '@forge/api': 8.5.0
+      '@forge/api': 8.5.1
 
-  '@forge/manifest@13.9.0':
+  '@forge/manifest@13.9.1':
     dependencies:
-      '@forge/i18n': 1.0.1
+      '@forge/i18n': 1.0.2
       '@sentry/node': 7.106.0
       ajv: 8.20.0
       ajv-formats: 2.1.1(ajv@8.20.0)
@@ -2860,14 +2860,14 @@ snapshots:
       mime-types: 2.1.35
       yaml: 2.9.1
 
-  '@forge/react@12.5.0(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))':
+  '@forge/react@12.6.0(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))':
     dependencies:
       '@atlaskit/adf-schema': 56.7.3(react@18.3.1)
       '@atlaskit/adf-utils': 20.9.83(react@18.3.1)
       '@atlaskit/forge-react-types': 2.15.3(@types/react@18.3.31)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@forge/bridge': 7.3.0(@types/react@18.3.31)(react@18.3.1)
+      '@forge/bridge': 7.4.0(@types/react@18.3.31)(react@18.3.1)
       '@forge/egress': 3.0.1
-      '@forge/i18n': 1.0.1
+      '@forge/i18n': 1.0.2
       '@types/react': 18.3.31
       '@types/react-reconciler': 0.28.9(@types/react@18.3.31)
       lodash: 4.18.1
@@ -2884,7 +2884,7 @@ snapshots:
 
   '@forge/resolver@2.0.2': {}
 
-  '@forge/util@4.0.0': {}
+  '@forge/util@4.1.0': {}
 
   '@formatjs/ecma402-abstract@2.3.6':
     dependencies:
