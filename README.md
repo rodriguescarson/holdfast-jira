@@ -22,8 +22,9 @@ Holdfast is a Forge app for Jira that:
 ## Try it (about two minutes)
 
 1. Install Holdfast on a Jira site (installation link in the Devpost entry).
-2. Open any company-managed or team-managed project where you are a project admin (or be a Jira admin), then
-   **Apps > Effectiveness checks** in the project sidebar.
+2. Open any company-managed or team-managed project where you are a project admin (or be a Jira admin), then its
+   **Effectiveness checks** page: a project tab beside Summary and Board (on some sites it sits under **Apps** in the
+   project sidebar).
 3. Click **Load sample data**. Holdfast creates three CAPAs from an infusion pump line and a year of nonconformances
    for each. Two checks come sealed; the seal-leak CAPA is left for you.
 4. Open the seal-leak CAPA, open the **Effectiveness check** panel (the Holdfast button under the summary), click
