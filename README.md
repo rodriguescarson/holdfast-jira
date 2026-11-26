@@ -78,6 +78,11 @@ forge install --demo-site
 Tests: `pnpm test` runs the statistics, the record chain, the check model, the sample stories and end-to-end service
 tests against an in-memory Jira (`test/fakes.mjs`).
 
+## Privacy and support
+
+[PRIVACY.md](PRIVACY.md) says what Holdfast stores and where. Questions and problems:
+[GitHub issues](https://github.com/rodriguescarson/holdfast-jira/issues).
+
 ## License
 
 Apache-2.0.

@@ -14,3 +14,6 @@ holdfast/
 # Local tooling (Claude Code skills and MCP config), not part of the app
 .claude/
 .mcp.json
+
+# Private working notes, never published
+notes/
