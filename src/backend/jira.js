@@ -109,8 +109,13 @@ async function havePermission(query, key) {
   const data = await jiraFetch('user', query);
   return Boolean(data?.permissions?.[key]?.havePermission);
 }
-export function canAdminProject(projectKey) {
-  return havePermission(route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS`, 'ADMINISTER_PROJECTS');
+// Project admins of the project, and Jira admins (who can administer every project), may use the admin actions.
+// A project created through the REST API does not put its creator in the Administrators role, so a Jira admin who
+// created it would otherwise be locked out.
+export async function canAdminProject(projectKey) {
+  const data = await jiraFetch('user', route`/rest/api/3/mypermissions?projectKey=${projectKey}&permissions=ADMINISTER_PROJECTS,ADMINISTER`);
+  const p = data?.permissions ?? {};
+  return Boolean(p.ADMINISTER_PROJECTS?.havePermission || p.ADMINISTER?.havePermission);
 }
 export function isJiraAdmin() {
   return havePermission(route`/rest/api/3/mypermissions?permissions=ADMINISTER`, 'ADMINISTER');

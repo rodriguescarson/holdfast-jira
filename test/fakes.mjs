@@ -97,9 +97,13 @@ export function fakeJira({ projectKey = 'QA', projectId = '10001', fieldId = 'cu
     }
     if (method === 'GET' && p === '/rest/api/3/field') return ok(fields);
     if (method === 'GET' && p === '/rest/api/3/mypermissions') {
-      return ok({ permissions: Object.fromEntries((params.get('permissions') ?? '').split(',').map((k) => [k, { havePermission: state.admin !== false }])) });
+      return ok({ permissions: Object.fromEntries((params.get('permissions') ?? '').split(',').map((k) => [k, { havePermission: state.perms?.[k] ?? state.admin !== false }])) });
     }
     if (method === 'POST' && p === '/rest/api/3/issue/bulk') {
+      if (state.failBulk > 0) {
+        state.failBulk -= 1;
+        return fail(500, 'bulk create failed');
+      }
       const created = body.issueUpdates.map((u) => {
         const i = state.addIssue({ summary: u.fields.summary, labels: u.fields.labels ?? [] });
         return { id: i.id, key: i.key, self: '' };

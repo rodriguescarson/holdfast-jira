@@ -2,7 +2,8 @@
 //   rec:<issueId>:<seq>   one immutable record of a check's hash chain, written once (FAIL_IF_EXISTS)
 //   check:<issueId>       a summary of the check for lists and the gate, rewritten freely (a cache)
 //   suggest:<issueId>     a suggested plan for a sample CAPA
-//   sample:<projectId>    what the sample loader created in a project
+//   sample:<projectId>    what the sample loader created in a project, and its progress while loading
+//   claim:<name>          a one-time claim on a unit of work, so two callers never do it twice
 import { kvs, WhereConditions } from '@forge/kvs';
 
 const pad = (n) => String(n).padStart(6, '0');
@@ -58,3 +59,15 @@ export const getSuggestion = (issueId) => kvs.get(`suggest:${issueId}`);
 export const putSuggestion = (issueId, s) => kvs.set(`suggest:${issueId}`, s);
 export const getSample = (projectId) => kvs.get(`sample:${projectId}`);
 export const putSample = (projectId, s) => kvs.set(`sample:${projectId}`, s);
+
+// True for the one caller that takes the claim; false when someone already holds it.
+export async function claim(name) {
+  const key = `claim:${name}`;
+  try {
+    await kvs.set(key, { at: Date.now() }, { keyPolicy: 'FAIL_IF_EXISTS' });
+    return true;
+  } catch (err) {
+    if (await kvs.get(key)) return false;
+    throw err;
+  }
+}

@@ -117,15 +117,38 @@ function DemoTools({ view, reload }) {
       setNote({ appearance: 'error', text: res.error });
       return;
     }
-    if (name === 'loadSample') {
-      setNote({ appearance: 'success', text: `Created ${res.data.workItems} work items: ${res.data.capas.map((c) => c.key).join(', ')}. Open ${res.data.capas[0].key} to plan and seal its check.` });
+    const r = res.data;
+    setNote({ appearance: 'success', text: `Evaluated as of ${fmtDate(r.today)}: ${plural(r.refreshed, 'check')} refreshed, ${plural(r.finalized, 'verdict')} issued${r.failed ? `, ${r.failed} failed` : ''}${r.missing ? `, ${r.missing} set aside (work item deleted)` : ''}.` });
+    reload();
+  };
+  // The load runs as several short calls (Forge limits each UI call to 25 seconds); each creates up to 15 work items.
+  const loadSample = async () => {
+    setBusy('load');
+    setNote({ appearance: 'information', text: 'Creating the sample work items...' });
+    let res = await call('loadSample');
+    let waits = 0;
+    for (let i = 0; i < 40 && res.ok && res.data.state === 'LOADING'; i += 1) {
+      setNote({ appearance: 'information', text: `Creating the sample work items: ${res.data.created} of ${res.data.total}...` });
+      if (res.data.busy) {
+        waits += 1;
+        if (waits > 10) break;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      res = await call('loadSample');
+    }
+    setBusy(null);
+    if (!res.ok) {
+      setNote({ appearance: 'error', text: `${res.error} Click Load sample data to start again.` });
+    } else if (res.data.state === 'LOADED') {
+      const d = res.data;
+      setNote({ appearance: 'success', text: `Created ${d.workItems} work items: ${d.capas.map((c) => c.key).join(', ')}. Open ${d.capas[0].key} to plan and seal its check.` });
     } else {
-      const r = res.data;
-      setNote({ appearance: 'success', text: `Evaluated as of ${fmtDate(r.today)}: ${plural(r.refreshed, 'check')} refreshed, ${plural(r.finalized, 'verdict')} issued${r.failed ? `, ${r.failed} failed` : ''}.` });
+      setNote({ appearance: 'warning', text: 'Another load of the sample is still running. Reload this page in a minute.' });
     }
     reload();
   };
   const days = view.clock.demoDays;
+  const sampleState = view.sample?.state;
   return (
     <Box xcss={card}>
       <Stack space="space.150">
@@ -135,8 +158,10 @@ function DemoTools({ view, reload }) {
           the third yourself. Then move the demo clock forward to watch the windows close.
         </Text>
         <ButtonGroup>
-          {view.isProjectAdmin && view.sample?.state !== 'LOADED' ? (
-            <Button appearance="primary" isLoading={busy === 'load'} onClick={() => run('loadSample', undefined, 'load')}>Load sample data</Button>
+          {view.isProjectAdmin && sampleState !== 'LOADED' ? (
+            <Button appearance="primary" isLoading={busy === 'load'} isDisabled={Boolean(busy)} onClick={loadSample}>
+              {sampleState === 'LOADING' ? 'Finish loading sample data' : 'Load sample data'}
+            </Button>
           ) : null}
           <Button isLoading={busy === 'run'} onClick={() => run('runNow', undefined, 'run')}>Run evaluation now</Button>
         </ButtonGroup>
@@ -180,10 +205,7 @@ function App() {
   const v = st.view;
   return (
     <Stack space="space.300">
-      <Stack space="space.100">
-        <Heading size="large">Effectiveness checks</Heading>
-        <Text>Write the bar before the fix. Code, not people, reads the result.</Text>
-      </Stack>
+      <Text>Write the bar before the fix. Code, not people, reads the result.</Text>
       <ClockBanner clock={v.clock} />
       <Summary checks={v.checks} />
       <ChecksTable checks={v.checks} />

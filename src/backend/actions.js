@@ -40,7 +40,7 @@ export async function listChecks(payload) {
     const key = PROJECT_RE.test(typed) ? typed : (typeof ctxKey === 'string' ? ctxKey : null);
     if (!key) return { error: 'Which project? Give its key, for example QA.' };
     const project = await jira.getProject('user', key);
-    const checks = await store.listSummaries(project.id);
+    const checks = (await store.listSummaries(project.id)).filter((s) => !s.missing);
     return {
       project: project.key,
       count: checks.length,

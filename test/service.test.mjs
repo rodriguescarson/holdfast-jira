@@ -23,9 +23,15 @@ const ref = (capa) => {
 };
 const byScenario = {};
 
-test('loading the sample creates the CAPAs, dates the nonconformances and seals two checks before their data', async () => {
+test('loading the sample creates the CAPAs in short steps, dates the nonconformances and seals two checks before their data', async () => {
   await setDemoDays(0);
-  const res = await loadSample({ project: PROJECT, accountId: ME });
+  const steps = [];
+  let res = await loadSample({ project: PROJECT, accountId: ME });
+  while (res.state === 'LOADING') {
+    steps.push(res.created);
+    res = await loadSample({ project: PROJECT, accountId: ME });
+  }
+  assert.deepEqual(steps, [15, 30, 45], 'three steps of at most 15 work items, then the seal');
   assert.equal(res.state, 'LOADED');
   assert.equal(res.workItems, 3 + 12 + 1 + 18 + 6 + 4 + 1);
   for (const c of res.capas) byScenario[c.scenario] = c;
@@ -169,6 +175,40 @@ test('Rovo actions: read-only answers built from the same record', async () => {
   assert.equal(plan.feasible, false);
   const bad = await actions.previewPlan({ jql: 'summary ~ leak', fixDate: realToday() });
   assert.match(bad.error, /Jira rejected/);
+});
+
+test('a Jira admin who is not a project admin may use the admin actions; others may not', async () => {
+  const { canAdminProject } = await import('../src/backend/jira.js');
+  const issue = ref(byScenario['sterile-breach']);
+  try {
+    jira.state.perms = { ADMINISTER_PROJECTS: false, ADMINISTER: true };
+    assert.equal(await canAdminProject('QA'), true);
+    jira.state.perms = { ADMINISTER_PROJECTS: true, ADMINISTER: false };
+    assert.equal(await canAdminProject('QA'), true);
+    jira.state.perms = { ADMINISTER_PROJECTS: false, ADMINISTER: false };
+    assert.equal(await canAdminProject('QA'), false);
+    await assert.rejects(service.extendCheck({ issue, accountId: ME, days: 30, reason: 'Not allowed for this user.' }), /project admins or Jira admins/);
+    assert.equal((await service.getProjectView({ project: PROJECT })).isProjectAdmin, false);
+  } finally {
+    delete jira.state.perms;
+  }
+});
+
+test('a deleted CAPA is set aside once by the evaluation and left out of the lists; its panel brings it back', async () => {
+  const sterile = jira.state.issues.get(byScenario['sterile-breach'].key);
+  jira.state.issues.delete(sterile.key);
+  try {
+    const run = await service.runEvaluation({ projectId: PROJECT.id });
+    assert.equal(run.missing, 1);
+    assert.equal(run.failed, 0);
+    assert.equal((await service.runEvaluation({ projectId: PROJECT.id })).missing, 0, 'set aside once, then skipped');
+    assert.equal((await service.getProjectView({ project: PROJECT })).checks.length, 2);
+    assert.equal((await actions.listChecks({ projectKey: 'QA' })).count, 2);
+  } finally {
+    jira.state.issues.set(sterile.key, sterile);
+  }
+  await service.getCheckView({ issue: ref(byScenario['sterile-breach']) });
+  assert.equal((await service.getProjectView({ project: PROJECT })).checks.length, 3, 'restored once its panel is opened');
 });
 
 test('the project view lists every check with its state', async () => {

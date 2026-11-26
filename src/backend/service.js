@@ -333,7 +333,7 @@ export async function getCheckView({ issue, as = 'user' }) {
 export async function overrideCheck({ issue, accountId, reason }) {
   const text = String(reason ?? '').trim();
   if (text.length < 20) throw new UserError('Give a reason of at least 20 characters. It is sealed into the record and shown to auditors.');
-  if (!(await jira.canAdminProject(issue.projectKey))) throw new UserError('Only project admins can record an override.');
+  if (!(await jira.canAdminProject(issue.projectKey))) throw new UserError('Only project admins or Jira admins can record an override.');
   const c = await clock();
   const records = await store.getRecords(issue.id);
   if (!records.length) throw new UserError('There is no sealed check to override.');
@@ -354,7 +354,7 @@ export async function extendCheck({ issue, accountId, days, reason }) {
   const n = toInt(days, 1, 730, 'Extra days');
   const text = String(reason ?? '').trim();
   if (text.length < 10) throw new UserError('Give a reason of at least 10 characters for the extension.');
-  if (!(await jira.canAdminProject(issue.projectKey))) throw new UserError('Only project admins can extend a sealed window.');
+  if (!(await jira.canAdminProject(issue.projectKey))) throw new UserError('Only project admins or Jira admins can extend a sealed window.');
   const c = await clock();
   const records = await store.getRecords(issue.id);
   const st = deriveState(records);
@@ -397,11 +397,21 @@ export async function gateForIssue(issueKey) {
 export async function runEvaluation({ projectId = null } = {}) {
   const c = await clock();
   const summaries = await store.listSummaries(projectId);
-  const out = { finalized: 0, refreshed: 0, failed: 0, today: c.today };
+  const out = { finalized: 0, refreshed: 0, failed: 0, missing: 0, today: c.today };
   for (const s of summaries) {
-    if (s.verdict) continue;
+    if (s.verdict || s.missing) continue;
     const issue = { id: s.issueId, key: s.issueKey, projectId: s.projectId, projectKey: s.projectKey, summary: s.title };
     try {
+      // A CAPA deleted since it was sealed (or its project moved to the trash): mark it once and stop evaluating it
+      // every day. Its records stay; opening its panel after a restore rewrites the summary and brings it back.
+      try {
+        await jira.getIssue('app', s.issueId);
+      } catch (err) {
+        if (err.status !== 404) throw err;
+        await store.putSummary(s.issueId, { ...s, missing: true, missingSince: c.today });
+        out.missing += 1;
+        continue;
+      }
       const { records, finalized } = await finalizeIfDue(issue, c);
       if (finalized) out.finalized += 1;
       const st = deriveState(records);
@@ -428,13 +438,24 @@ export function falsePassTable(alpha = 0.05) {
 export async function getProjectView({ project }) {
   const c = await clock();
   const [checks, sample, isAdmin, isProjectAdmin] = await Promise.all([
-    store.listSummaries(project.id),
+    store.listSummaries(project.id).then((all) => all.filter((s) => !s.missing)),
     store.getSample(project.id),
     jira.isJiraAdmin().catch(() => false),
     jira.canAdminProject(project.key).catch(() => false),
   ]);
   checks.sort((a, b) => (a.window?.end ?? '').localeCompare(b.window?.end ?? ''));
-  return finite({ clock: c, checks, sample: sample ?? null, isAdmin, isProjectAdmin, falsePass: falsePassTable() });
+  const sampleView = sample
+    ? {
+        state: sample.state,
+        run: sample.run,
+        loadedOn: sample.loadedOn ?? null,
+        capas: sample.capas ?? [],
+        created: Array.isArray(sample.created) ? sample.created.length : sample.workItems ?? 0,
+        total: sample.total ?? sample.workItems ?? 0,
+        error: sample.error ?? null,
+      }
+    : null;
+  return finite({ clock: c, checks, sample: sampleView, isAdmin, isProjectAdmin, falsePass: falsePassTable() });
 }
 
 // A compact, model-friendly view for Rovo and MCP clients.

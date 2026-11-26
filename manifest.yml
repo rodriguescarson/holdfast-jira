@@ -18,14 +18,16 @@ modules:
     - key: holdfast-gate
       name: Holdfast effectiveness gate
       description: >-
-        Blocks this transition until the work item's sealed effectiveness check reads EFFECTIVE, or a project
-        admin has recorded an override. The check is read from Holdfast's own record, not from an editable field.
+        Blocks this transition until the work item's sealed effectiveness check
+        reads EFFECTIVE, or a project admin has recorded an override. The check
+        is read from Holdfast's own record, not from an editable field.
       function: gate
-      projectTypes: ['company-managed', 'team-managed']
+      projectTypes: [ 'company-managed', 'team-managed' ]
   jira:customField:
     - key: occurred-on
       name: Occurred on
-      description: The date the nonconformance happened (not the date it was reported). Holdfast counts events by this date.
+      description: The date the nonconformance happened (not the date it was
+        reported). Holdfast counts events by this date.
       type: date
   scheduledTrigger:
     - key: holdfast-daily
@@ -37,22 +39,26 @@ modules:
       function: act-get-check
       actionVerb: GET
       description: >-
-        Returns a CAPA's sealed effectiveness check: the bar set before the fix, live progress, the verdict computed by
-        code, overrides, whether the record chain verifies and whether closure is allowed. Use it when asked if a fix
-        worked or a CAPA can close.
+        Returns a CAPA's sealed effectiveness check: the bar set before the fix,
+        live progress, the verdict computed by code, overrides, whether the
+        record chain verifies and whether closure is allowed. Use it when asked
+        if a fix worked or a CAPA can close.
       inputs:
         issueKey:
           title: Work item key
           type: string
           required: false
-          description: The CAPA work item key, for example QA-12. Leave empty to use the work item the user is viewing.
+          description: The CAPA work item key, for example QA-12. Leave empty to use the
+            work item the user is viewing.
     - key: list-effectiveness-checks
       name: List effectiveness checks
       function: act-list-checks
       actionVerb: GET
       description: >-
-        Lists the effectiveness checks in a Jira project with their phase, watch window, recurrences so far and verdict.
-        Use it for questions such as which checks end this month, which CAPAs are not effective, or past verdicts.
+        Lists the effectiveness checks in a Jira project with their phase, watch
+        window, recurrences so far and verdict. Use it for questions such as
+        which checks end this month, which CAPAs are not effective, or past
+        verdicts.
       inputs:
         projectKey:
           title: Project key
@@ -64,14 +70,17 @@ modules:
       function: act-preview-plan
       actionVerb: GET
       description: >-
-        Computes, without saving, how long a CAPA's effectiveness check must watch: the baseline count, the window
-        needed, the recurrences allowed, and how often a naive 90-day check passes by luck. Use it to draft a check.
+        Computes, without saving, how long a CAPA's effectiveness check must
+        watch: the baseline count, the window needed, the recurrences allowed,
+        and how often a naive 90-day check passes by luck. Use it to draft a
+        check.
       inputs:
         jql:
           title: Metric JQL
           type: string
           required: true
-          description: JQL that finds the nonconformances the CAPA should prevent, for example project = QA AND labels = seal-leak
+          description: JQL that finds the nonconformances the CAPA should prevent, for
+            example project = QA AND labels = seal-leak
         fixDate:
           title: Fix date
           type: string
@@ -92,9 +101,10 @@ modules:
       function: act-false-pass
       actionVerb: GET
       description: >-
-        Pure statistics: for a defect seen a given number of times a year, the chance that a fixed "no recurrence in
-        N days" check passes even if the fix did nothing, and the window the data needs. Use it when someone proposes a
-        30, 60 or 90 day check.
+        Pure statistics: for a defect seen a given number of times a year, the
+        chance that a fixed "no recurrence in N days" check passes even if the
+        fix did nothing, and the window the data needs. Use it when someone
+        proposes a 30, 60 or 90 day check.
       inputs:
         eventsPerYear:
           title: Events per year
@@ -110,8 +120,9 @@ modules:
     - key: holdfast-reviewer
       name: Effectiveness Reviewer
       description: >-
-        Explains CAPA effectiveness checks sealed with Holdfast: what bar was written before the fix, how the watch
-        window is going, and what the code-computed verdict means. It never decides effectiveness itself.
+        Explains CAPA effectiveness checks sealed with Holdfast: what bar was
+        written before the fix, how the watch window is going, and what the
+        code-computed verdict means. It never decides effectiveness itself.
       prompt: |
         You are the Effectiveness Reviewer for CAPA (corrective and preventive action) work items in Jira, working with
         the Holdfast app. Quality engineers and QA managers ask you whether a corrective action worked.
@@ -196,4 +207,4 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
-  id: ''
+  id: ari:cloud:ecosystem::app/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee
