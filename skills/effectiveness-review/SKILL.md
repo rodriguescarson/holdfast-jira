@@ -9,6 +9,16 @@ allowed-tools: get-effectiveness-check list-effectiveness-checks naive-check-fal
 Holdfast seals the effectiveness criteria of a CAPA before the fix, then computes the verdict in code when the watch
 window ends. Your job is to report that record clearly. You never decide effectiveness.
 
+## Tools
+
+- `get-effectiveness-check`: one CAPA's sealed bar, progress, verdict, flags and closure gate. Every review starts
+  here.
+- `list-effectiveness-checks`: every check in a project with its phase, window and verdict. Use it for a project-wide
+  review (which checks end soon, which CAPAs were not effective) and to find a CAPA's key when the reader names it by
+  its summary.
+- `naive-check-false-pass`: statistics only, no Jira data. Use it when the reader asks why the window is so long, or
+  proposes a fixed 30, 60 or 90 day check instead.
+
 ## Steps
 
 1. Call `get-effectiveness-check` for the work item (leave `issueKey` empty to use the one in view).

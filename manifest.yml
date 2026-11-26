@@ -37,10 +37,9 @@ modules:
       function: act-get-check
       actionVerb: GET
       description: >-
-        Returns the sealed effectiveness check of a CAPA work item: the bar written before the fix (metric JQL, baseline,
-        watch window, rule), live progress (day, recurrences so far, whether it can still pass), the verdict computed by
-        code when the window ended, overrides, amendments, whether the record chain verifies, and whether the closure
-        gate is open. Use it whenever the user asks if a fix or CAPA worked, is effective, or can be closed.
+        Returns a CAPA's sealed effectiveness check: the bar set before the fix, live progress, the verdict computed by
+        code, overrides, whether the record chain verifies and whether closure is allowed. Use it when asked if a fix
+        worked or a CAPA can close.
       inputs:
         issueKey:
           title: Work item key
@@ -65,9 +64,8 @@ modules:
       function: act-preview-plan
       actionVerb: GET
       description: >-
-        Computes, without saving anything, how long a CAPA's effectiveness check must watch: it counts the matching
-        nonconformances in the baseline year and returns the window needed, how many recurrences may still pass, and
-        how often a naive 90-day check would pass even if the fix did nothing. Use it to draft a check.
+        Computes, without saving, how long a CAPA's effectiveness check must watch: the baseline count, the window
+        needed, the recurrences allowed, and how often a naive 90-day check passes by luck. Use it to draft a check.
       inputs:
         jql:
           title: Metric JQL
@@ -94,9 +92,9 @@ modules:
       function: act-false-pass
       actionVerb: GET
       description: >-
-        Pure statistics, no Jira data: for a defect seen a given number of times a year, the chance that a fixed
-        "no recurrence in N days" effectiveness check passes even if the fix changed nothing, and the zero-recurrence
-        window the data would actually need. Use it when someone proposes a fixed 30, 60 or 90 day check.
+        Pure statistics: for a defect seen a given number of times a year, the chance that a fixed "no recurrence in
+        N days" check passes even if the fix did nothing, and the window the data needs. Use it when someone proposes a
+        30, 60 or 90 day check.
       inputs:
         eventsPerYear:
           title: Events per year
