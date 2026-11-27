@@ -180,7 +180,7 @@ Distribution page, kept out of this repository]. Then:
 5. On a CAPA, click **Ask the Effectiveness Reviewer**.
 6. Optional: add the **Holdfast effectiveness gate** validator to the workflow's closing transition and try to close
    the label misprint CAPA. For MCP, a site admin turns on Holdfast's tools in Atlassian Administration > Apps >
-   Sites > your site > Connected apps > Holdfast > Tools, and any MCP client connects to
+   Sites > your site > Connected apps > Holdfast > View app details > Tools, and any MCP client connects to
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`.
 
 **Video.** [public YouTube link]

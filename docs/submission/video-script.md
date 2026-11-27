@@ -7,18 +7,20 @@ the panel, the project page, the gate, the Rovo agent and MCP.
 
 ## Before recording
 
-1. **Production install.** Done on Nov 27, 2026: the demo site runs the production install, so no "Dev" badge shows
-   on the tab or the panel. A site holds one environment of an app at a time, so the development install came off
-   first, and Holdfast's stored records for project QA went with it; the Jira work items stayed. The gate on the Done
-   transition of QA's workflow still points at the development install, which is gone: remove it there.
-2. **A fresh project** where you are a project admin, for example "Infusion Pump Line", key PUMP (the keys below
-   assume PUMP). Don't load the sample yet; that happens on camera.
-3. **The gate.** As a Jira admin, add the "Holdfast effectiveness gate" validator to the Done transition of the
-   project's workflow.
-4. **Demo clock at Reset** on the project page (the banner must not show).
-5. **MCP client.** On the site, Holdfast's tools must be on (Atlassian Administration > Apps > Sites > your site >
-   Connected apps > Holdfast > Tools). The switch turned on during testing belonged to the development install, so
-   check it again for production. Then connect Claude Code once:
+Steps 1 to 4 and the site setting in step 5 were done on Nov 27, 2026. Still to do: connect Claude Code (step 5),
+then steps 6 and 7.
+
+1. **Production install.** The demo site runs the production install, so no "Dev" badge shows on the tab or the
+   panel. A site holds one environment of an app at a time, so the development install came off first, and
+   Holdfast's stored records for project QA went with it; the Jira work items stayed. QA's workflow no longer
+   carries the development install's gate.
+2. **A fresh project:** "Infusion Pump Line", key PUMP (the keys below assume it), company-managed, from the Task
+   tracking template. Don't load the sample yet; that happens on camera.
+3. **The gate.** The "Holdfast effectiveness gate" validator is on the Done transition of PUMP's workflow
+   ("PUMP: Task Management Workflow").
+4. **Demo clock off** on PUMP's project page, so no banner shows. If a rehearsal moves it, press Reset.
+5. **MCP client.** Holdfast's tools are on for the production install (Atlassian Administration > Apps > Sites >
+   your site > Connected apps > Holdfast > View app details > Tools). Then connect Claude Code once:
 
    ```powershell
    claude mcp add --transport http holdfast https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee
