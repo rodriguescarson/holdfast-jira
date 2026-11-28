@@ -183,7 +183,7 @@ Distribution page, kept out of this repository]. Then:
    Sites > your site > Connected apps > Holdfast > View app details > Tools, and any MCP client connects to
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`.
 
-**Video.** [public YouTube link]
+**Video.** https://youtu.be/tmlxhlgTx-w
 
 **Try it out links.** https://github.com/rodriguescarson/holdfast-jira (Apache-2.0)
 

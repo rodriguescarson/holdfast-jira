@@ -2,6 +2,8 @@
 
 **Write the bar before the fix. Code, not people, reads the result.**
 
+Demo video (4:31): https://youtu.be/tmlxhlgTx-w
+
 Quality teams in medical devices, pharma and automotive must show that a corrective action worked (ISO 13485
 clause 8.5.2). The usual effectiveness check is written after the fix and reads "no recurrence in 90 days". For a
 defect seen six times a year, that check passes 22.8% of the time even if the fix changed nothing.
