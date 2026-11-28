@@ -172,4 +172,5 @@ Say:
 - Reset the demo clock on the project page (done Nov 28).
 - YouTube: public, title "Holdfast: sealed CAPA effectiveness checks for Jira (Codegeist 2026)", the Devpost story's
   first paragraph as the description. Publishing is your step.
-- Optional: remove the Claude Code grant at id.atlassian.com > Connected apps.
+- Remove Claude Code's sign-in: `claude mcp logout holdfast`, run from the recording folder, clears the stored token,
+  and id.atlassian.com > Connected apps > Claude Code > Remove access revokes the grant (done Nov 28).
