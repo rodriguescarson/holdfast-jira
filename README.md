@@ -42,7 +42,9 @@ Holdfast is a Forge app for Jira that:
    apps > Holdfast > View app details > Tools > **Enable tools**. Add
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee` to any MCP client (Claude Code:
    `claude mcp add --transport http holdfast <that URL>`, then `/mcp` to sign in) and accept Atlassian's consent
-   screen. The four tools are read-only; ask the client "Which CAPAs in QA were not effective?".
+   screen. The four tools are read-only; ask the client "Which CAPAs in QA were not effective?". For agents that load
+   `SKILL.md` skills, [mcp/](mcp/README.md) has an open-source skill that teaches them to use the tools and write the
+   audit review the way the Rovo agent does.
 
 ## How the verdict is computed
 

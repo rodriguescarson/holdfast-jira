@@ -9,6 +9,11 @@ page, copy button) and out of this repository. Numbers come from `docs/evidence.
 
 ---
 
+Holdfast is for quality teams in medical devices and other regulated manufacturing, who must prove that each
+corrective action worked. They seal the effectiveness check in Jira before the fix, code reads the result with an
+exact test, and the CAPA can't close until it reads EFFECTIVE. The usual check, "no recurrence in 90 days", passes by
+luck 22.8% of the time for a defect seen six times a year; for that defect, Holdfast plans a 237-day watch.
+
 ## Inspiration
 
 A medical device maker has to show that its corrective actions worked. ISO 13485 asks for it in clause 8.5.2, and
@@ -59,7 +64,7 @@ lays out the review: the sealed bar, the recurrences with their dates, the verdi
 and every flag (sealed after data, amended after data, overridden, baseline changed, record chain broken, written
 under the demo clock). The agent also drafts plans for a person to seal, and answers "is 90 days enough?" with the
 numbers. The same four tools are exposed over MCP, so any MCP client can ask the same questions of the same sealed
-record.
+record, and an open-source skill file in the repository teaches outside agents to write the same review.
 
 To try it without waiting a year, a demo clock moves the site forward in time. Every record written while it is on
 says so, so a demo verdict can't pass for elapsed time. Load sample data creates three CAPAs from an infusion pump
@@ -79,7 +84,8 @@ everything else.
 - `jira:customField` "Occurred on", a date field, because the day a defect is reported is not the day it happened.
 - A daily `scheduledTrigger` that issues due verdicts.
 - `rovo:agent` with four GET `action`s, a `rovo:skill` whose SKILL.md describes an audit review, and `rovo:mcp`
-  exposing the same four actions as tools.
+  exposing the same four actions as tools. The repository's `mcp/` folder has an open-source version of the skill for
+  agents outside Jira.
 - Forge KVS for storage. Records are written once (`FAIL_IF_EXISTS`), and each holds the SHA-256 of the one before.
 - Jira's paged `/rest/api/3/search/jql` endpoint for counting, capped at 5,000 work items per metric.
 
@@ -132,7 +138,8 @@ passed 2.2 to 2.5% of the time. A looser test, such as mid-p, would plan shorter
 a defect seen 12 times a year) and pass more of those fixes. I kept the exact test, because in an audit a false
 EFFECTIVE costs more than a longer wait.
 
-The Rovo actions and the MCP tools are the same four functions, so MCP took no extra code. Outside clients still need
+The Rovo actions and the MCP tools are the same four functions, so an outside agent gets the same facts as Rovo, from
+the same code. Outside clients still need
 a site admin to turn the tools on in Atlassian Administration, and each client signs in through Atlassian's OAuth
 consent before it can call them.
 
@@ -153,14 +160,14 @@ Holdfast's record is tamper-evident. It is not a validated 21 CFR Part 11 system
 **Category.** Apps for Specialized Industries: quality teams in regulated manufacturing, medical devices first. The
 user is the quality engineer who owns a CAPA and the QA manager who approves its closure; the reader is the auditor.
 
-**Bonus prizes.**
-- Rovo agent (primary): `rovo:agent` "Effectiveness Reviewer" with four `action`s (get a check, list a project's
-  checks, preview a plan, and how often a fixed check passes by luck) and a reusable `rovo:skill`
+**Bonus prize.** The form takes one. Since Nov 29 it is Best app with Atlassian MCP (it was Best Agents).
+- MCP (selected): `rovo:mcp` exposes four read-only tools (get a check, list a project's checks, preview a plan, and
+  how often a fixed check passes by luck). Tested with an outside MCP client through Atlassian's OAuth consent, and
+  shown with Claude Code in the video. The open-source skill for outside agents is
+  https://github.com/rodriguescarson/holdfast-jira/tree/master/mcp
+- Rovo agent: `rovo:agent` "Effectiveness Reviewer" with the same four `action`s and a reusable `rovo:skill`
   (`skills/effectiveness-review/SKILL.md`) for audit reviews. The agent quotes the code's verdict and never decides
   one.
-- MCP: `rovo:mcp` exposes the same four tools, all read-only. Tested with an outside MCP client through Atlassian's
-  OAuth consent; all four answered. The skill is open source:
-  https://github.com/rodriguescarson/holdfast-jira/blob/master/skills/effectiveness-review/SKILL.md
 
 **How it meets the technical requirement.** A Forge app integrated with Jira (issue panel, project page, workflow
 validator, custom field, scheduled trigger, Jira REST APIs as the user and as the app) and with Rovo (agent, actions,
@@ -181,7 +188,9 @@ Distribution page, kept out of this repository]. Then:
 6. Optional: add the **Holdfast effectiveness gate** validator to the workflow's closing transition and try to close
    the label misprint CAPA. For MCP, a site admin turns on Holdfast's tools in Atlassian Administration > Apps >
    Sites > your site > Connected apps > Holdfast > View app details > Tools, and any MCP client connects to
-   `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`.
+   `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`. The skill in the repository's
+   `mcp/holdfast-capa-review` folder teaches the agent to write the review (Claude Code: copy it to
+   `~/.claude/skills/`).
 
 **Video.** https://youtu.be/tmlxhlgTx-w
 
