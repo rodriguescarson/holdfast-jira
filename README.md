@@ -24,25 +24,34 @@ Holdfast is a Forge app for Jira that:
 ## Try it (about two minutes)
 
 1. Install Holdfast on a Jira site (installation link in the Devpost entry).
-2. Open any company-managed or team-managed project where you are a project admin (or be a Jira admin), then its
-   **Effectiveness checks** page: a project tab, under **More** when the tab row is full (on some sites it sits under
-   **Apps** in the project sidebar).
+2. Open a **company-managed** space (Jira's newer name for a project) where you are an admin, or be a Jira admin.
+   Team-managed spaces don't store Holdfast's Occurred on dates, so the sample needs a company-managed one. On a new
+   site: **Create space** > **Kanban** > **Use template**, then set **How your space is managed** to
+   **Company-managed**. Then open the space's **Effectiveness checks** page: a tab, or under **More** when the tab row
+   is full. A space created after the install doesn't show it yet: click **+** (Add to navigation) at the end of the
+   tab row, then **Apps** > **Effectiveness checks** > **Add to navigation**.
 3. Click **Load sample data**. Holdfast creates three CAPAs from an infusion pump line and a year of nonconformances
    for each. Two checks come sealed; the seal-leak CAPA is left for you.
 4. Open the seal-leak CAPA, open the **Effectiveness check** panel (the apps button under the summary, then
    **Effectiveness check**), click **Preview the plan**, then **Seal this check**.
-5. Back on the project page (as a Jira admin), move the **demo clock** to +130 days. The seal-leak fix reads
-   EFFECTIVE, the label retraining NOT EFFECTIVE, and the rare sterile breach is still being watched. At +430 days it
-   reads INCONCLUSIVE. Every record written under the demo clock says so.
-6. In a CAPA, click **Ask the Effectiveness Reviewer**, or open Rovo chat and ask "Did the fix on QA-1 work?".
+5. Back on the **Effectiveness checks** page (as a Jira admin), move the **demo clock** to +130 days. The seal-leak
+   fix reads EFFECTIVE, the label retraining NOT EFFECTIVE, and the rare sterile breach is still being watched. At
+   +430 days it reads INCONCLUSIVE. Every record written under the demo clock says so.
+6. In a CAPA, click **Ask the Effectiveness Reviewer**, or open Rovo chat and ask "Did the fix on KEY-1 work?" (KEY
+   is your space's key). Both need Rovo in Jira on that site: the top bar then shows **Ask Rovo**. On a developer
+   site created on Nov 29, 2026, Rovo had not appeared in Jira by the end of the test, although Atlassian
+   Administration listed it as on for all apps; the MCP tools in step 8 give the same facts without Rovo.
 7. Optional (Jira admin): add the **Holdfast effectiveness gate** validator to your workflow's closing transition and
-   try to close the label-misprint CAPA. The gate applies to CAPAs only: a work item with a sealed check, of a work
-   type named CAPA, or labelled `capa` (the sample CAPAs are), so the nonconformances in the same workflow still close.
+   try to close the label-misprint CAPA. In a company-managed space: **Space settings** (the space's **...** menu) >
+   **Workflows** > **Edit**, select the transition into Done, add a **Validate details** rule, pick **Holdfast
+   effectiveness gate**, then **Update workflow**. The gate applies to CAPAs only: a work item with a sealed check, of
+   a work type named CAPA, or labelled `capa` (the sample CAPAs are), so the nonconformances in the same workflow
+   still close.
 8. Optional (MCP): a site admin turns the tools on in Atlassian Administration > Apps > Sites > your site > Connected
    apps > Holdfast > View app details > Tools > **Enable tools**. Add
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee` to any MCP client (Claude Code:
    `claude mcp add --transport http holdfast <that URL>`, then `/mcp` to sign in) and accept Atlassian's consent
-   screen. The four tools are read-only; ask the client "Which CAPAs in QA were not effective?". For agents that load
+   screen. The four tools are read-only; ask the client "Which CAPAs in KEY were not effective?". For agents that load
    `SKILL.md` skills, [mcp/](mcp/README.md) has an open-source skill that teaches them to use the tools and write the
    audit review the way the Rovo agent does.
 

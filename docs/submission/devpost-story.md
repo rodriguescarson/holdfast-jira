@@ -174,19 +174,26 @@ validator, custom field, scheduled trigger, Jira REST APIs as the user and as th
 skill and MCP server).
 
 **Installation and setup.** Install Holdfast on a Jira Cloud site from [installation link: the developer console's
-Distribution page, kept out of this repository]. Then:
-1. Open a company-managed or team-managed project where you are a project admin (or be a Jira admin), and open its
-   **Effectiveness checks** page: a project tab, under **More** when the tab row is full (on some sites it sits
-   under Apps in the project sidebar).
+Distribution page, kept out of this repository]; I tested it on a fresh developer site on Nov 29, 2026. Then:
+1. Open a **company-managed** space (Jira's newer name for a project) where you are an admin, or be a Jira admin.
+   Team-managed spaces don't store Holdfast's Occurred on dates, so the sample needs a company-managed one. On a new
+   site: Create space > Kanban > Use template, then set "How your space is managed" to Company-managed. Open the
+   space's **Effectiveness checks** page: a tab, or under **More** when the tab row is full. A space created after
+   the install doesn't show it yet: click + (Add to navigation) at the end of the tab row, then Apps > Effectiveness
+   checks > Add to navigation.
 2. Click **Load sample data**. It creates three CAPAs from an infusion pump line and a year of nonconformances for
    each; two checks come sealed.
 3. Open the seal-leak CAPA, open the **Effectiveness check** panel (the apps button under the summary, then
    **Effectiveness check**), click **Preview the plan**, then **Seal this check**.
-4. As a Jira admin, move the **demo clock** on the project page to +130 days: the seal leak reads EFFECTIVE and the
-   label misprint NOT EFFECTIVE. At +430 days the sterile barrier breach reads INCONCLUSIVE.
-5. On a CAPA, click **Ask the Effectiveness Reviewer**.
-6. Optional: add the **Holdfast effectiveness gate** validator to the workflow's closing transition and try to close
-   the label misprint CAPA. For MCP, a site admin turns on Holdfast's tools in Atlassian Administration > Apps >
+4. As a Jira admin, move the **demo clock** on the Effectiveness checks page to +130 days: the seal leak reads
+   EFFECTIVE and the label misprint NOT EFFECTIVE. At +430 days the sterile barrier breach reads INCONCLUSIVE.
+5. On a CAPA, click **Ask the Effectiveness Reviewer**. It opens Rovo chat, so it needs Rovo in Jira on that site
+   (the top bar shows Ask Rovo). On my fresh test site Rovo had not appeared in Jira by the end of the test; the MCP
+   tools give the same facts without Rovo.
+6. Optional: add the **Holdfast effectiveness gate** validator to the closing transition (Space settings >
+   Workflows > Edit, select the transition into Done, add a Validate details rule, pick Holdfast effectiveness gate,
+   Update workflow) and try to close the label misprint CAPA: Jira refuses with "Holdfast: the effectiveness check
+   was judged NOT EFFECTIVE." For MCP, a site admin turns on Holdfast's tools in Atlassian Administration > Apps >
    Sites > your site > Connected apps > Holdfast > View app details > Tools, and any MCP client connects to
    `https://mcp.atlassian.com/forge/f6d1a3c4-6a4d-419c-92f6-b8f4d6586eee`. The skill in the repository's
    `mcp/holdfast-capa-review` folder teaches the agent to write the review (Claude Code: copy it to
