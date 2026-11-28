@@ -158,8 +158,17 @@ function DemoTools({ view, reload }) {
           Load three sample CAPAs from an infusion pump line with a year of nonconformances each. Two come sealed; seal
           the third yourself. Then move the demo clock forward to watch the windows close.
         </Text>
+        {view.teamManaged && sampleState !== 'LOADED' ? (
+          <SectionMessage appearance="information" title="The sample needs a company-managed space">
+            <Text>
+              This is a team-managed space. It keeps only its own fields, so Jira would drop the sample's Occurred on
+              dates here. Create a company-managed space (Create space, pick a template, then set How your space is
+              managed to Company-managed), open its Effectiveness checks page and load the sample there.
+            </Text>
+          </SectionMessage>
+        ) : null}
         <ButtonGroup>
-          {view.isProjectAdmin && sampleState !== 'LOADED' ? (
+          {view.isProjectAdmin && sampleState !== 'LOADED' && !view.teamManaged ? (
             <Button appearance="primary" isLoading={busy === 'load'} isDisabled={Boolean(busy)} onClick={loadSample}>
               {sampleState === 'LOADING' ? 'Finish loading sample data' : 'Load sample data'}
             </Button>

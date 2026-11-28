@@ -167,7 +167,13 @@ function PlanForm({ data, onSealed }) {
       <Field id="hf-jql" label="Nonconformances this CAPA should prevent (JQL)" help="For example: project = QA AND labels = seal-leak">
         <TextArea id="hf-jql" defaultValue={jql} onChange={(e) => edit(setJql)(e.target.value)} />
       </Field>
-      <Field id="hf-date" label="Count each one on" help="The date it happened. Blank dates fall back to Created.">
+      <Field
+        id="hf-date"
+        label="Count each one on"
+        help={data.teamManaged
+          ? 'The date it happened. Blank dates fall back to Created. A team-managed space can\'t hold Holdfast\'s Occurred on field, so it isn\'t offered here.'
+          : 'The date it happened. Blank dates fall back to Created.'}
+      >
         <Select id="hf-date" options={fieldOptions} defaultValue={optionFor(fieldOptions, dateField)} onChange={(o) => edit(setDateField)(o.value)} />
       </Field>
       <Inline space="space.200" shouldWrap>
@@ -430,7 +436,25 @@ function CheckView({ data, onChange }) {
     onChange(res.data);
     return null;
   };
-  const ask = () => rovo.open({ ...AGENT, prompt: `Review the effectiveness check on ${data.issue.key} for an auditor.` }).catch(() => {});
+  // The reviewer lives in Rovo chat. Where Rovo isn't on in Jira, say so instead of a button that does nothing.
+  const [rovoState, setRovoState] = useState('unknown');
+  useEffect(() => {
+    let live = true;
+    rovo.isEnabled().then(
+      (on) => live && setRovoState(on === false ? 'off' : 'on'),
+      () => live && setRovoState('unknown'),
+    );
+    return () => {
+      live = false;
+    };
+  }, []);
+  const ask = async () => {
+    try {
+      await rovo.open({ ...AGENT, prompt: `Review the effectiveness check on ${data.issue.key} for an auditor.` });
+    } catch {
+      setRovoState('failed');
+    }
+  };
   return (
     <Stack space="space.200">
       <ClockBanner clock={data.clock} />
@@ -483,8 +507,19 @@ function CheckView({ data, onChange }) {
         <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><SealedBar t={t} seal={data.seal} /></Box></TabPanel>
         <TabPanel><Box xcss={xcss({ paddingTop: 'space.150' })}><RecordTable records={data.records} chain={data.chain} /></Box></TabPanel>
       </Tabs>
+      {rovoState === 'off' || rovoState === 'failed' ? (
+        <SectionMessage appearance="information" title="Rovo chat isn't available on this site">
+          <Text>
+            {`${rovoState === 'off'
+              ? 'Rovo isn\'t on in Jira for this site, so the Effectiveness Reviewer can\'t open here.'
+              : 'Jira didn\'t open Rovo chat for the Effectiveness Reviewer.'} A site admin manages Rovo in Atlassian `
+              + 'Administration under AI and Rovo. Everything the agent reads is on this panel, and outside agents get the '
+              + 'same record through Holdfast\'s MCP tools.'}
+          </Text>
+        </SectionMessage>
+      ) : null}
       <ButtonGroup>
-        <Button onClick={ask}>Ask the Effectiveness Reviewer</Button>
+        <Button onClick={ask} isDisabled={rovoState === 'off'}>Ask the Effectiveness Reviewer</Button>
         {d?.verdict === 'INCONCLUSIVE' && !data.override && data.canAdmin ? (
           <Button onClick={() => setModal('extend')}>Extend the window</Button>
         ) : null}

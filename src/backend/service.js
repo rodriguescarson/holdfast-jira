@@ -456,11 +456,12 @@ export function falsePassTable(alpha = 0.05) {
 
 export async function getProjectView({ project }) {
   const c = await clock();
-  const [checks, sample, isAdmin, isProjectAdmin] = await Promise.all([
+  const [checks, sample, isAdmin, isProjectAdmin, proj] = await Promise.all([
     store.listSummaries(project.id).then((all) => all.filter((s) => !s.missing)),
     store.getSample(project.id),
     jira.isJiraAdmin().catch(() => false),
     jira.canAdminProject(project.key).catch(() => false),
+    jira.getProject('user', project.key).catch(() => null),
   ]);
   checks.sort((a, b) => (a.window?.end ?? '').localeCompare(b.window?.end ?? ''));
   const sampleView = sample
@@ -474,7 +475,9 @@ export async function getProjectView({ project }) {
         error: sample.error ?? null,
       }
     : null;
-  return finite({ clock: c, checks, sample: sampleView, isAdmin, isProjectAdmin, falsePass: falsePassTable() });
+  return finite({
+    clock: c, checks, sample: sampleView, isAdmin, isProjectAdmin, teamManaged: jira.isTeamManaged(proj), falsePass: falsePassTable(),
+  });
 }
 
 // A compact, model-friendly view for Rovo and MCP clients.

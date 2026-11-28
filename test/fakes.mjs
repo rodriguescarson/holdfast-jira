@@ -93,7 +93,15 @@ export function fakeJira({ projectKey = 'QA', projectId = '10001', fieldId = 'cu
     m = p.match(/^\/rest\/api\/3\/project\/([^/]+)$/);
     if (method === 'GET' && m) {
       if (decodeURIComponent(m[1]) !== projectKey && decodeURIComponent(m[1]) !== projectId) return fail(404, 'No project');
-      return ok({ id: projectId, key: projectKey, name: 'Quality', issueTypes: [{ id: '1', name: 'Sub-task', subtask: true }, { id: '2', name: 'Task', subtask: false }] });
+      // state.style 'next-gen' makes this a team-managed space (Jira's simplified project).
+      return ok({
+        id: projectId,
+        key: projectKey,
+        name: 'Quality',
+        style: state.style ?? 'classic',
+        simplified: state.style === 'next-gen',
+        issueTypes: [{ id: '1', name: 'Sub-task', subtask: true }, { id: '2', name: 'Task', subtask: false }],
+      });
     }
     if (method === 'GET' && p === '/rest/api/3/field') return ok(fields);
     if (method === 'GET' && p === '/rest/api/3/mypermissions') {
@@ -112,6 +120,8 @@ export function fakeJira({ projectKey = 'QA', projectId = '10001', fieldId = 'cu
     }
     if (method === 'POST' && p === '/rest/api/3/app/field/value') {
       if (as !== 'app') return fail(403, 'only the app can set its field');
+      // A team-managed space keeps only its own fields: Jira answers 204 and stores nothing (seen Nov 29, 2026).
+      if (state.style === 'next-gen') return ok(undefined, 204);
       for (const u of body.updates) for (const id of u.issueIds) find(String(id)).fields[u.customField] = u.value;
       return ok(undefined, 204);
     }

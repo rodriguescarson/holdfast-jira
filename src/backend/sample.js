@@ -67,11 +67,16 @@ function ncFields(st, s, label, e) {
 
 const progress = (st, busy = false) => ({ state: 'LOADING', created: st.created.length, total: st.total, busy });
 
+export const TEAM_MANAGED_MESSAGE = 'The sample needs a company-managed space. A team-managed space keeps only its own '
+  + 'fields, so Jira would drop the sample\'s Occurred on dates here. Create a company-managed space (Create space, '
+  + 'pick a template, then set How your space is managed to Company-managed) and load the sample there.';
+
 async function startRun(project, accountId) {
+  const proj = await jira.getProject('user', project.key);
+  if (jira.isTeamManaged(proj)) throw new UserError(TEAM_MANAGED_MESSAGE);
   const field = await jira.findOccurredOnField('app');
   if (!field) throw new UserError('Holdfast\'s "Occurred on" field is not ready yet. Wait a minute after installing, then try again.');
   const c = await clock();
-  const proj = await jira.getProject('user', project.key);
   const type = pickIssueType(proj.issueTypes);
   if (!type) throw new UserError('This project has no work type Holdfast can create sample items with.');
   const now = Date.now();

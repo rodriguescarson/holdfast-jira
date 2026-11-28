@@ -83,8 +83,19 @@ export async function getIssue(as, keyOrId) {
 
 export async function getProject(as, keyOrId) {
   const p = await jiraFetch(as, route`/rest/api/3/project/${keyOrId}`);
-  return { id: String(p.id), key: p.key, name: p.name, issueTypes: p.issueTypes ?? [] };
+  return {
+    id: String(p.id),
+    key: p.key,
+    name: p.name,
+    issueTypes: p.issueTypes ?? [],
+    style: p.style ?? null,
+    simplified: p.simplified === true,
+  };
 }
+
+// A team-managed space (style "next-gen") keeps only its own fields, so Jira stores no values there for an app's
+// custom field such as Occurred on (tested Nov 29, 2026 on a fresh site: the values were dropped without an error).
+export const isTeamManaged = (project) => project?.style === 'next-gen' || project?.simplified === true;
 
 // Date and datetime fields people can pick as the occurrence date; Holdfast's own field first.
 export async function listDateFields(as) {

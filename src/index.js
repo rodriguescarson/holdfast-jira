@@ -4,7 +4,7 @@ import {
   previewCheck, sealCheck, getCheckView, overrideCheck, extendCheck, gateForIssue, runEvaluation, getProjectView,
 } from './backend/service.js';
 import { loadSample } from './backend/sample.js';
-import { listDateFields, isJiraAdmin, canAdminProject } from './backend/jira.js';
+import { listDateFields, isJiraAdmin, canAdminProject, getProject, isTeamManaged } from './backend/jira.js';
 import { setDemoDays } from './backend/clock.js';
 import { UserError, messageOf } from './backend/errors.js';
 import * as actions from './backend/actions.js';
@@ -45,7 +45,15 @@ define('getPanel', async ({ context }) => {
   const issue = issueFrom(context);
   const view = await getCheckView({ issue, as: 'user' });
   const canAdmin = await canAdminProject(issue.projectKey).catch(() => false);
-  if (view.state === 'NONE') return { ...view, dateFields: await listDateFields('user'), canAdmin };
+  if (view.state === 'NONE') {
+    // A team-managed space can't hold Holdfast's Occurred on dates, so the plan there counts by another date field.
+    const [fields, project] = await Promise.all([
+      listDateFields('user'),
+      getProject('user', issue.projectKey || issue.projectId).catch(() => null),
+    ]);
+    const teamManaged = isTeamManaged(project);
+    return { ...view, dateFields: teamManaged ? fields.filter((f) => !f.holdfast) : fields, teamManaged, canAdmin };
+  }
   return { ...view, canAdmin, me: context.accountId };
 });
 
