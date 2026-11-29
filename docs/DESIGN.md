@@ -5,8 +5,12 @@ the demo site on Nov 26 (panel, demo clock, override, extension, gate, Rovo agen
 official MCP SDK 1.32.2 through Atlassian's OAuth consent listed the four tools as read-only and got an answer from
 each). On Nov 27 the production environment (2.0.0) replaced the development install there. On Nov 29 a test on a
 fresh site found two faults: a team-managed space dropped the sample's Occurred on dates without an error, and the
-Reviewer button did nothing where Rovo is off. Production 2.1.0 fixes both (60 tests pass); the fresh site and the
-demo site were checked after the deploy. Category: Apps for Specialized Industries.
+Reviewer button did nothing where Rovo is off. Production 2.1.0 fixes both, and 2.2.0 starts a plan stored before
+the fix on a date field the form offers (62 tests pass). On 2.2.0 the judge steps were run again on the fresh site,
+in a new company-managed space: the sample (45 items, every nonconformance dated), preview and seal, the demo clock
+(+130 and +430 days) and the gate (refused for NOT EFFECTIVE and INCONCLUSIVE, passed for EFFECTIVE and for a
+nonconformance). The Rovo-off note showed on three CAPAs there, and the Reviewer answered on two demo-site CAPAs.
+Category: Apps for Specialized Industries.
 Bonus targets: Rovo agent (primary) and MCP. Every number in the pitch, with its source: `docs/evidence.md`.
 
 ## The one rule
