@@ -25,7 +25,8 @@ Holdfast is a Forge app for Jira that:
 
 1. Install Holdfast on a Jira site (installation link in the Devpost entry).
 2. Open a **company-managed** space (Jira's newer name for a project) where you are an admin, or be a Jira admin.
-   Team-managed spaces don't store Holdfast's Occurred on dates, so the sample needs a company-managed one. On a new
+   Team-managed spaces don't store Holdfast's Occurred on dates, so the sample needs a company-managed one (in a
+   team-managed space the page says so and offers no **Load sample data**). On a new
    site: **Create space** > **Kanban** > **Use template**, then set **How your space is managed** to
    **Company-managed**. Then open the space's **Effectiveness checks** page: a tab, or under **More** when the tab row
    is full. A space created after the install doesn't show it yet: click **+** (Add to navigation) at the end of the
@@ -40,7 +41,8 @@ Holdfast is a Forge app for Jira that:
 6. In a CAPA, click **Ask the Effectiveness Reviewer**, or open Rovo chat and ask "Did the fix on KEY-1 work?" (KEY
    is your space's key). Both need Rovo in Jira on that site: the top bar then shows **Ask Rovo**. On a developer
    site created on Nov 29, 2026, Rovo had not appeared in Jira by the end of the test, although Atlassian
-   Administration listed it as on for all apps; the MCP tools in step 8 give the same facts without Rovo.
+   Administration listed it as on for all apps. There the panel says Rovo isn't on and turns the button off; the MCP
+   tools in step 8 give the same facts without Rovo.
 7. Optional (Jira admin): add the **Holdfast effectiveness gate** validator to your workflow's closing transition and
    try to close the label-misprint CAPA. In a company-managed space: **Space settings** (the space's **...** menu) >
    **Workflows** > **Edit**, select the transition into Done, add a **Validate details** rule, pick **Holdfast
