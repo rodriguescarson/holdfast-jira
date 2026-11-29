@@ -8,8 +8,12 @@ fresh site found two faults: a team-managed space dropped the sample's Occurred 
 Reviewer button did nothing where Rovo is off. Production 2.1.0 fixes both, and 2.2.0 starts a plan stored before
 the fix on a date field the form offers (62 tests pass). On 2.2.0 the judge steps were run again on the fresh site,
 in a new company-managed space: the sample (45 items, every nonconformance dated), preview and seal, the demo clock
-(+130 and +430 days) and the gate (refused for NOT EFFECTIVE and INCONCLUSIVE, passed for EFFECTIVE and for a
-nonconformance). The Rovo-off note showed on three CAPAs there, and the Reviewer answered on two demo-site CAPAs.
+(+130 and +430 days), an extension after INCONCLUSIVE (recorded as after data), an override, and the gate (refused
+for NOT EFFECTIVE and INCONCLUSIVE, passed for EFFECTIVE, for a nonconformance and after the override). The Rovo-off
+note showed on three CAPAs there, and the Reviewer answered on two demo-site CAPAs. Over MCP, Claude Code ran against
+production 2.0.0 on Nov 28: it listed the four tools under the names in `mcp/holdfast-capa-review/SKILL.md` (no
+suffix) and got answers from `list-effectiveness-checks` and `get-effectiveness-check`. 2.1.0 and 2.2.0 changed
+neither those actions nor the manifest.
 Category: Apps for Specialized Industries.
 Bonus targets: Rovo agent (primary) and MCP. Every number in the pitch, with its source: `docs/evidence.md`.
 
