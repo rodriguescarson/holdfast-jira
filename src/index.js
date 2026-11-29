@@ -52,7 +52,13 @@ define('getPanel', async ({ context }) => {
       getProject('user', issue.projectKey || issue.projectId).catch(() => null),
     ]);
     const teamManaged = isTeamManaged(project);
-    return { ...view, dateFields: teamManaged ? fields.filter((f) => !f.holdfast) : fields, teamManaged, canAdmin };
+    const dateFields = teamManaged ? fields.filter((f) => !f.holdfast) : fields;
+    // A stored plan may name a field this form doesn't offer (a sample loaded into a team-managed space before 2.1.0
+    // names Occurred on). Drop that choice so the form starts on a field it lists; the rest of the plan stays.
+    const suggestion = view.suggestion && !dateFields.some((f) => f.id === view.suggestion.dateField)
+      ? { ...view.suggestion, dateField: undefined, dateFieldName: undefined }
+      : view.suggestion;
+    return { ...view, suggestion, dateFields, teamManaged, canAdmin };
   }
   return { ...view, canAdmin, me: context.accountId };
 });

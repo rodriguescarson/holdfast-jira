@@ -55,6 +55,30 @@ test('in a team-managed space the plan form leaves out Holdfast\'s Occurred on f
   assert.ok(res.data.dateFields.some((f) => f.id === 'created'), 'Created is still offered');
 });
 
+test('a stored plan naming Occurred on starts on a field the team-managed form offers', async () => {
+  jira.state.style = 'next-gen';
+  const capa = jira.state.addIssue({ summary: 'CAPA whose sample loaded before 2.1.0' });
+  const plan = { jql: 'project = QA AND labels = hf-old', dateField: jira.state.fieldId, dateFieldName: 'Occurred on', fixDate: '2026-12-01', settleDays: 14 };
+  await store.putSuggestion(capa.id, plan);
+  const res = await panel(capa);
+  assert.equal(res.ok, true, res.error);
+  assert.equal(res.data.suggestion.dateField, undefined, 'the unoffered field is dropped');
+  assert.equal(res.data.suggestion.dateFieldName, undefined);
+  assert.equal(res.data.suggestion.jql, plan.jql, 'the rest of the plan stays');
+  assert.equal(res.data.suggestion.settleDays, 14);
+  assert.deepEqual(await store.getSuggestion(capa.id), plan, 'the stored plan itself is unchanged');
+});
+
+test('in a company-managed space a stored plan keeps its Occurred on field', async () => {
+  jira.state.style = 'classic';
+  const capa = jira.state.addIssue({ summary: 'CAPA in a company-managed space with a plan' });
+  await store.putSuggestion(capa.id, { jql: 'project = QA AND labels = hf-new', dateField: jira.state.fieldId, dateFieldName: 'Occurred on' });
+  const res = await panel(capa);
+  assert.equal(res.ok, true, res.error);
+  assert.equal(res.data.suggestion.dateField, jira.state.fieldId);
+  assert.ok(res.data.dateFields.some((f) => f.id === jira.state.fieldId));
+});
+
 test('the Jira fake drops app field values in a team-managed space, as Jira does', async () => {
   jira.state.style = 'next-gen';
   const nc = jira.state.addIssue({ summary: 'nonconformance' });
